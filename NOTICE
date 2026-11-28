@@ -1,0 +1,17 @@
+SURNIA(TM)
+Copyright (c) 2026 The Stoic Opposition and Corey Spangler.
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License v3 as
+published by the Free Software Foundation (see LICENSE). The SURNIA
+name and owl mark are NOT licensed by the AGPL; see TRADEMARK.md.
+
+--------------------------------------------------------------------
+THIRD-PARTY COMPONENTS. SURNIA's Janus code in this repository is
+our own work, written against the Python standard library; no
+third-party code is bundled in the published versions at the time of
+this notice. Historical council review records in this repository
+quote and discuss third-party systems (including Flock Safety) for
+public-policy analysis; those names are the trademarks of their
+respective owners, are used nominatively only, and no third-party
+code from them is included.
