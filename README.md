@@ -117,4 +117,8 @@ The SURNIA code in this repository is licensed under the **GNU Affero General Pu
 
 The license covers the code only. It does **not** license the SURNIA name or the owl mark, which are reserved to the project's distributing steward, The Stoic Opposition. Forks are welcome under the AGPL, but a fork may not call itself SURNIA or use the owl.
 
+## Trademark
+
+**SURNIA™** and the owl mark are trademarks of The Stoic Opposition (claimed with ™; not federally registered). Trademark use is free only as allowed by [`TRADEMARK.md`](TRADEMARK.md) — truthful reference and unmodified redistribution are permitted at no charge; modified versions, commercial services, and any use implying endorsement require prior written permission. Trademark permissions are granted in the steward's name by the SURNIA Foundation (working name of the planned stewardship body; not yet a formed legal entity — until it is formed, The Stoic Opposition itself is the licensor). See also [`NOTICE`](NOTICE) for attribution and third-party notices.
+
 Built for public reuse by any city asking the same questions. Read the spec's source notes before quoting any figure: other cities' numbers are reported figures, not quotes, and Cabot's cost figures are qualified planning estimates, not bids.
