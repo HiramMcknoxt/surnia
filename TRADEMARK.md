@@ -15,11 +15,21 @@ everyone; the name is held by a steward so no one can capture it.
   registered trademark, and the ® symbol must not be used for it.
 - **Steward / owner:** **The Stoic Opposition**.
 - **Licensing body:** trademark permissions under this policy are
-  granted in the steward's name by **the SURNIA Foundation** — the
-  working name of the stewardship body being formed for this purpose.
-  The SURNIA Foundation is a planned stewardship body, **not a formed
-  legal entity**; until it is formed, The Stoic Opposition itself is
-  the licensor and the contact for every permission below.
+  issued and administered by **the SURNIA Foundation**, the
+  stewardship body for this mark, operating under The Stoic
+  Opposition umbrella. "The SURNIA Foundation" is a **working name**
+  directed by Corey Spangler on Nov 28, 2026 — it is the name of the
+  stewardship body he is establishing, **not a formed or
+  incorporated legal entity**, and it is not locked as a legal name.
+  Alternatives Corey considered the same day: an owl/Stoic-themed
+  name, and "the Cincinnatus Foundation." Until the body is formed,
+  The Stoic Opposition itself is the licensor and the contact for
+  every permission below, and any permission it grants is valid
+  regardless of the stewardship body's final legal name.
+- **SURNIA-only mechanism:** this foundation layer applies to
+  SURNIA alone. The other Stoic Opposition tools (Daedalus™,
+  Owlsight™, Owlforge™, OwlTrain™, otocoll™) have no foundation;
+  their steward and licensor is The Stoic Opposition directly.
 - **Contact:** permission requests go through The Stoic Opposition's
   public contact channels (thestoicopposition.com).
 
