@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<!-- VESPER · the evening watch — SURNIA External Portal UI (1.4.0-mou-external, UI-QA pass 4) -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SURNIA — External Agency Portal</title>
+<style>
+ body{font-family:system-ui,sans-serif;margin:2rem;max-width:62rem;background:#101418;color:#e8ecf1}
+ h1{font-size:1.3rem} h2{font-size:1.05rem;margin-top:1.6rem;color:#9fd0ff}
+ input,select,textarea{background:#1a2129;color:#e8ecf1;border:1px solid #3a4654;border-radius:.3rem;padding:.35rem .5rem;margin:.15rem 0;width:100%}
+ button{background:#1f6feb;color:#fff;border:0;border-radius:.3rem;padding:.45rem .9rem;cursor:pointer;margin:.3rem .2rem .3rem 0}
+ button.alt{background:#37414d} button.danger{background:#8b2e2e}
+ .card{background:#171e26;border:1px solid #2b3644;border-radius:.5rem;padding:1rem;margin:.6rem 0}
+ .mono{font-family:ui-monospace,monospace;font-size:.8rem;word-break:break-all}
+ .warn{color:#ffd479}.ok{color:#7ee2a0}.bad{color:#ff9c9c}
+ label{display:block;margin:.3rem 0} .chk{display:inline-block;margin-right:.8rem}
+ table{border-collapse:collapse} td,th{border-bottom:1px solid #2b3644;padding:.3rem .6rem;text-align:left;font-size:.9rem}
+</style></head><body>
+<h1>SURNIA — External Agency Portal</h1>
+<p>Portal-only access under a registered MOU. Three keys: the Foundation
+accredits, the City authorizes, the Agency Authorizer countersigns
+<em>every</em> query. The Foundation and City keys are standing grants —
+checked live at execution. Queries queue; nothing executes before its
+countersign. Consensus to start, unilateral to stop.</p>
+
+<div class="card"><h2>Sign in (named individual account)</h2>
+<label>Username <input id="u" autocomplete="off"></label>
+<label>Key <input id="k" type="password" autocomplete="off"></label>
+<button onclick="saveCreds()">Use these credentials</button>
+<button class="alt" onclick="clearCreds()">Clear credentials</button>
+<span id="credmsg" aria-live="polite"></span><datalist id="mouids"></datalist>
+<p class="warn">Your key never leaves this page except as the standard
+auth header to this server. Signatures are computed locally.</p></div>
+
+<div class="card"><h2>MOU Registry</h2>
+<button onclick="loadAgreements()">Refresh registry</button>
+<div id="agreements"></div>
+<h3>Countersign / suspend an agreement</h3>
+<label>Agreement id <input id="agId" list="mouids"></label>
+<button onclick="countersignAgreement()">Countersign with my key</button>
+<button class="danger" onclick="suspendAgreement()">Suspend (kill switch)</button>
+<span id="agmsg"></span>
+<h3>Register a new MOU (Foundation only)</h3>
+<label>External agency id <input id="nExt"></label>
+<label>Owning agency id <input id="nOwner" value="cabot"></label>
+<label>Authorizer username <input id="nAuth"></label>
+<label>Authorizer display name <input id="nAuthName"></label>
+<label>City key holder (supervisor) <input id="nHolder"></label>
+<label>City Tier 3 supervisor (a DIFFERENT person) <input id="nT3"></label>
+<label>Tiers (comma list, e.g. 1,2,3) <input id="nTiers" value="1,2,3"></label>
+<label>Cameras (comma list) <input id="nCams"></label>
+<label>Purposes (comma list) <input id="nPurp"></label>
+<label>Effective (ISO) <input id="nEff"></label>
+<label>Expiry (ISO) <input id="nExp"></label>
+<label>Retention days <input id="nRet" value="30"></label>
+<button onclick="createAgreement()">Create DRAFT agreement</button>
+<span id="nmsg"></span>
+<h3>Re-key the Authorizer (Foundation + City, two calls)</h3>
+<label>Agreement id <input id="rId" list="mouids"></label>
+<label>New Authorizer username <input id="rUser"></label>
+<label>New Authorizer display name <input id="rName"></label>
+<label>Cause <select id="rCause"><option value="routine">routine (outgoing notified)</option><option value="suspension">suspension (cause documented)</option></select></label>
+<label class="chk"><input type="checkbox" id="rNotice" style="width:auto"> Outgoing Authorizer was notified out-of-band</label>
+<button onclick="rekey()">Submit my re-key call</button>
+<span id="rmsg"></span></div>
+
+<div class="card"><h2>Countersign queue — read the query before you sign it</h2>
+<button onclick="loadPending()">Refresh queue</button>
+<div id="pending"></div><span id="pendmsg"></span></div>
+
+<div class="card"><h2>External Agency Users</h2>
+<label>MOU id <input id="eMou" list="mouids"></label>
+<button class="alt" onclick="loadEaus()">List EAUs</button>
+<div id="eaus"></div>
+<h3>Enroll an EAU (Authorizer only)</h3>
+<label>Username <input id="eUser"></label>
+<label>Display name <input id="eName"></label>
+<label>Rank / role (any — detective, lieutenant, captain, FTO…) <input id="eRank"></label>
+<label>Certifications (comma list) <input id="eCerts" value="cjis"></label>
+<button onclick="enroll()">Enroll EAU</button><span id="enrmsg"></span></div>
+
+<div class="card"><h2>File a Tier 2 query</h2>
+<label>MOU id <input id="qMou" list="mouids" onchange="loadScope('q')"></label>
+<label>Plate fragment <input id="qFrag"></label>
+<label>Case number (your agency's own) <input id="qCase"></label>
+<label>Purpose <select id="qPurpose"></select></label>
+<label>Legal basis <input id="qLegal"></label>
+<label>Window start (ISO, optional) <input id="qWs"></label>
+<label>Window end (ISO, optional) <input id="qWe"></label>
+<div id="qCams">Cameras: load the MOU first.</div>
+<button onclick="fileQuery()">Sign &amp; file query (it queues — it does not run yet; expires 10 minutes after filing if not countersigned)</button>
+<span id="qmsg"></span></div>
+
+<div class="card"><h2>File a Tier 3 request</h2>
+<label>MOU id <input id="tMou" list="mouids"></label>
+<label>Plate fragment <input id="tFrag"></label>
+<label>Case number (your agency's own) <input id="tCase"></label>
+<label>Justification (why) <input id="tWhy"></label>
+<label>Instrument type <select id="tBasis"><option>warrant</option><option>court_order</option></select></label>
+<label>Instrument id <input id="tInst"></label>
+<button onclick="fileTier3()">Sign &amp; file Tier 3 (queues for Authorizer + City)</button>
+<span id="tmsg"></span></div>
+
+<div class="card"><h2>View a query / Tier 3 result</h2>
+<label>Request id <input id="vId"></label>
+<label>Kind <select id="vKind"><option value="query">Tier 2 query</option><option value="tier3">Tier 3 request</option></select></label>
+<button onclick="viewResult()">View result (view-only)</button>
+<div id="vout"></div></div>
+
+<div class="card"><h2>Receipts</h2>
+<label>Receipt id <input id="rcId"></label>
+<button class="alt" onclick="loadReceipt()">Load receipt</button>
+<button onclick="verifyReceipt()">Verify city signature</button>
+<div id="rcout" class="mono"></div></div>
+
+<div class="card"><h2>Tier 1 — hot-list interests &amp; alert stubs</h2>
+<label>MOU id <input id="iMou" list="mouids"></label>
+<label>Plate <input id="iPlate"></label>
+<button onclick="fileInterest()">File interest (City approves)</button>
+<span id="imsg"></span><br>
+<button class="alt" onclick="loadStubs()">Check my alert stubs</button>
+<div id="stubs"></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let creds={u:"",k:""};
+async function saveCreds(){creds={u:$("u").value.trim(),k:$("k").value};const r=await api("GET","/mou/agreements");$("credmsg").textContent=r.status===200?" ✓ signed in as "+creds.u+" ("+(r.j.agreements||[]).length+" MOUs visible)":" ✗ those credentials were refused";}
+async function sha256hex(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+async function sign(msg){const kh=await sha256hex(creds.k);const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(kh),{name:"HMAC",hash:"SHA-256"},false,["sign"]);const s=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(msg));return [...new Uint8Array(s)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+// Canonical form must byte-match the server's json.dumps(sort_keys,
+// separators, ensure_ascii): sorted keys, tight separators, and
+// non-ASCII escaped as \uXXXX.
+function escStr(s){return JSON.stringify(s).replace(/[\u007f-\uffff]/g,c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0"));}
+function canon(o){if(o===null)return "null";if(typeof o==="string")return escStr(o);if(typeof o!=="object")return JSON.stringify(o);if(Array.isArray(o))return "["+o.map(canon).join(",")+"]";return "{"+Object.keys(o).sort().map(k=>escStr(k)+":"+canon(o[k])).join(",")+"}";}
+function normFrag(v){return v.replace(/[\s\-]/g,"").toUpperCase();}
+async function api(method,path,body){let r;try{r=await fetch(path,{method,headers:{"X-Noctua-User":creds.u,"X-Noctua-Key":creds.k,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});}catch(e){return {status:0,j:{error:"network/server unreachable — nothing was sent"}};}let j={};try{j=await r.json()}catch(e){j={error:"unreadable server reply"};}return {status:r.status,j};}
+function clearCreds(){creds={u:"",k:""};$("u").value="";$("k").value="";$("credmsg").textContent=" credentials cleared.";}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function expIso(ms){return new Date(Date.now()+ms-30000).toISOString().replace(/\.\d+Z$/,"Z");}
+
+async function loadAgreements(){const r=await api("GET","/mou/agreements");if(r.status!==200){$("agreements").textContent="could not load (denied or server error) — this does not mean no agreements exist";return;}const j=r.j;$("mouids").innerHTML=(j.agreements||[]).map(a=>`<option value="${esc(a.id)}">`).join("");const now=Date.now();$("agreements").innerHTML=(j.agreements||[]).map(a=>{const live=a.status==="ACTIVE"&&Date.parse(a.effective_ts)<=now&&now<Date.parse(a.expiry_ts);const badge=a.status!=="ACTIVE"?esc(a.status):(live?'<span class="ok">LIVE</span>':(now>=Date.parse(a.expiry_ts)?'<span class="bad">EXPIRED — access off</span>':'<span class="bad">NOT YET EFFECTIVE</span>'));return `<div class="card"><b>${esc(a.ext_agency)}</b> → ${esc(a.owner_agency)} · <b>${badge}</b><br><span class="mono">${esc(a.id)}</span><br>tiers ${esc(JSON.stringify(a.tiers))} · purposes ${esc((a.purposes||[]).join(", "))} · effective ${esc(a.effective_ts)} · expires ${esc(a.expiry_ts)}<br>keys: foundation ${a.keys_present.foundation?"✓":"—"} · city ${a.keys_present.city?"✓":"—"} · authorizer ${a.keys_present.authorizer?"✓":"—"}</div>`;}).join("")||"none visible";}
+async function countersignAgreement(){const id=$("agId").value.trim();const det=await api("GET","/mou/agreements/"+id);if(!det.j.canon){$("agmsg").textContent=" cannot load that agreement";return;}const a=det.j;const summary="You are countersigning this agreement — your signature binds exactly this scope:\n\nExternal agency: "+a.ext_agency+"\nData owner: "+a.owner_agency+"\nTiers: "+JSON.stringify(a.tiers)+"\nCameras: "+(a.cameras||[]).join(", ")+"\nPurposes: "+(a.purposes||[]).join(", ")+"\nEffective: "+a.effective_ts+"\nExpires: "+a.expiry_ts+" (hard expiry, no grace)"+"\nAuthorizer: "+a.authorizer_user+" ("+(a.authorizer_name||"")+")\nCity key holder: "+a.city_key_holder+"\nCity Tier 3 supervisor: "+a.city_tier3_supervisor+"\nRetention: "+a.retention_days+" days\n\nCountersign?";if(!confirm(summary))return;const sig=await sign(det.j.canon);const r=await api("POST","/mou/agreements/"+id+"/countersign",{sig});$("agmsg").textContent=" "+r.status+" "+JSON.stringify(r.j);loadAgreements();}
+async function suspendAgreement(){const id=$("agId").value.trim();if(!confirm("Suspend this MOU now? One key is enough — all access freezes."))return;const r=await api("POST","/mou/agreements/"+id+"/suspend",{});$("agmsg").textContent=" "+r.status+" "+JSON.stringify(r.j);loadAgreements();}
+async function createAgreement(){const body={ext_agency:$("nExt").value.trim(),owner_agency:$("nOwner").value.trim(),authorizer_user:$("nAuth").value.trim(),authorizer_name:$("nAuthName").value.trim(),city_key_holder:$("nHolder").value.trim(),city_tier3_supervisor:$("nT3").value.trim(),tiers:$("nTiers").value.split(",").map(x=>parseInt(x.trim(),10)).filter(x=>!isNaN(x)),cameras:$("nCams").value.split(",").map(x=>x.trim()).filter(Boolean),purposes:$("nPurp").value.split(",").map(x=>x.trim()).filter(Boolean),effective_ts:$("nEff").value.trim(),expiry_ts:$("nExp").value.trim(),retention_days:parseInt($("nRet").value,10)||30};const r=await api("POST","/mou/agreements",body);$("nmsg").textContent=" "+r.status+" "+JSON.stringify(r.j);loadAgreements();}
+async function rekey(){const id=$("rId").value.trim();const nu=$("rUser").value.trim();const cause=$("rCause").value;const sig=await sign(canon({mou:id,new_authorizer_user:nu,cause}));const r=await api("POST","/mou/agreements/"+id+"/rekey",{new_authorizer_user:nu,new_authorizer_name:$("rName").value.trim(),cause,notice_sent:$("rNotice").checked,sig});$("rmsg").textContent=" "+r.status+" "+JSON.stringify(r.j);}
+
+async function loadPending(){const pr=await api("GET","/mou/pending");if(pr.status!==200){$("pending").textContent="could not load the queue (denied or server error) — this does not mean the queue is empty";return;}const j=pr.j;let h="";
+ (j.queries||[]).forEach(q=>{h+=`<div class="card"><b>Tier 2</b> · ${esc(q.status)} · from ${esc(q.requester)}<br>fragment <b>${esc(q.frag)}</b> · purpose ${esc(q.purpose)} · basis ${esc(q.legal_basis)}<br>cameras ${esc(JSON.stringify(q.cameras))} · window ${esc(q.window_start||"—")} → ${esc(q.window_end||"—")} · expires ${esc(q.expires_ts)}<br>case commitment <span class="mono">${esc(q.case_hash||"")}</span><br><span class="mono">${esc(q.id)}</span><br><button data-csq data-id="${esc(q.id)}" data-status="${esc(q.status)}" data-hash="${esc(q.query_hash)}">Countersign &amp; execute</button><button class="danger" data-denyq data-id="${esc(q.id)}" data-kind="query">Deny</button></div>`});
+ (j.tier3||[]).forEach(q=>{const cityStep=q.status==="PENDING"&&q.requester===q.authorizer_user;h+=`<div class="card"><b>Tier 3</b> · ${esc(q.status)} · from ${esc(q.requester)}<br>fragment <b>${esc(q.frag)}</b> · instrument ${esc(q.basis_type)} ${esc(q.instrument_id)} · expires ${esc(q.expires_ts)}<br>case commitment <span class="mono">${esc(q.case_hash||"")}</span><br><span class="mono">${esc(q.id)}</span><br>${q.status==="PENDING"?`<button data-cst3 data-id="${esc(q.id)}" data-hash="${esc(q.query_hash)}">${cityStep?"City key holder countersign":"Authorizer countersign"}</button>`:`<label class="chk"><input type="checkbox" id="iv-${esc(q.id)}" style="width:auto"> I verified this instrument with the issuing court</label><button data-apt3 data-id="${esc(q.id)}" data-hash="${esc(q.query_hash)}">City approve &amp; execute</button>`}<button class="danger" data-denyq data-id="${esc(q.id)}" data-kind="tier3">Deny</button></div>`});
+ (j.interests||[]).forEach(it=>{h+=`<div class="card"><b>Tier 1 interest</b> · plate <b>${esc(it.plate)}</b> · from ${esc(it.submitted_by)} · MOU <span class="mono">${esc(it.mou_id||"")}</span><br><button data-interest="1" data-id="${esc(it.id)}">Approve interest</button><button class="danger" data-interest="0" data-id="${esc(it.id)}">Deny interest</button></div>`});
+ $("pending").innerHTML=h||"queue empty";
+ $("pending").querySelectorAll("[data-csq]").forEach(b=>b.addEventListener("click",()=>csQuery(b.dataset.id,b.dataset.status,b.dataset.hash)));
+ $("pending").querySelectorAll("[data-cst3]").forEach(b=>b.addEventListener("click",()=>csTier3(b.dataset.id,b.dataset.hash)));
+ $("pending").querySelectorAll("[data-apt3]").forEach(b=>b.addEventListener("click",()=>apTier3(b.dataset.id,b.dataset.hash)));
+ $("pending").querySelectorAll("[data-denyq]").forEach(b=>b.addEventListener("click",()=>denyQ(b.dataset.id,b.dataset.kind)));
+ $("pending").querySelectorAll("[data-interest]").forEach(b=>b.addEventListener("click",()=>decideInterest(b.dataset.id,b.dataset.interest==="1")));}
+async function csQuery(id,status,qh){const sig=await sign(qh);const route=status==="PENDING_CITY"?"city-countersign":"countersign";const r=await api("POST","/mou/query/"+id+"/"+route,{countersig:sig});$("pendmsg").textContent=" "+r.status+" "+JSON.stringify(r.j);loadPending();}
+async function csTier3(id,qh){const sig=await sign(qh);const r=await api("POST","/mou/tier3/"+id+"/countersign",{countersig:sig});$("pendmsg").textContent=" "+r.status+" "+JSON.stringify(r.j);loadPending();}
+async function apTier3(id,qh){const box=$("iv-"+id);if(!box||!box.checked){$("pendmsg").textContent=" verify the instrument first — the checkbox is the attestation";return;}const sig=await sign(qh);const r=await api("POST","/mou/tier3/"+id+"/approve",{city_sig:sig,instrument_verified:true});$("pendmsg").textContent=" "+r.status+" "+JSON.stringify(r.j);loadPending();}
+async function denyQ(id,kind){if(!confirm("Deny this request? It will never execute."))return;const r=await api("POST","/mou/"+kind+"/"+id+"/deny",{});$("pendmsg").textContent=" "+r.status+" "+JSON.stringify(r.j);loadPending();}
+async function decideInterest(id,ok){if(!confirm((ok?"Approve":"Deny")+" this Tier 1 interest?"))return;const r=await api("POST","/mou/interests/"+id+(ok?"/approve":"/deny"),{});$("pendmsg").textContent=" "+r.status+" "+JSON.stringify(r.j);loadPending();}
+
+async function loadEaus(){const mid=$("eMou").value.trim();const r=await api("GET","/mou/agreements/"+mid+"/eaus");if(r.status!==200){$("eaus").textContent="could not load EAUs (denied or server error) — this does not mean none are enrolled";return;}const j=r.j;$("eaus").innerHTML=(j.eaus||[]).map(e=>`<div>${esc(e.display_name)} (${esc(e.username)}) · ${esc(e.rank_role)} · <b>${esc(e.status)}</b> <button class="danger" data-suspendeau data-id="${esc(e.id)}">Suspend this EAU</button></div>`).join("")||"none";$("eaus").querySelectorAll("[data-suspendeau]").forEach(b=>b.addEventListener("click",()=>suspendEau(b.dataset.id)));}
+async function suspendEau(id){if(!confirm("Suspend this EAU? Their queued requests will refuse at execution."))return;const r=await api("POST","/mou/users/"+id+"/suspend",{});$("enrmsg").textContent=" "+r.status+" "+JSON.stringify(r.j);loadEaus();}
+async function enroll(){const r=await api("POST","/mou/users",{mou_id:$("eMou").value.trim(),username:$("eUser").value.trim(),display_name:$("eName").value.trim(),rank_role:$("eRank").value.trim(),certs:$("eCerts").value.split(",").map(x=>x.trim()).filter(Boolean)});$("enrmsg").textContent=" "+r.status+" "+JSON.stringify(r.j);loadEaus();}
+
+async function loadScope(p){const mid=$(p+"Mou").value.trim();const det=await api("GET","/mou/agreements/"+mid);if(det.status!==200||!det.j.purposes){$("qPurpose").innerHTML="";$("qCams").textContent="could not load that MOU (denied or wrong id) — purposes and cameras not loaded";return;}$("qPurpose").innerHTML=det.j.purposes.map(x=>`<option>${esc(x)}</option>`).join("");const cams=det.j.cameras||[];$("qCams").innerHTML="Cameras (none checked = whole MOU scope): "+cams.map(c=>`<label class="chk"><input type="checkbox" class="qcam" value="${esc(c)}" style="width:auto"> ${esc(c)}</label>`).join("");}
+async function fileQuery(){const mou=$("qMou").value.trim();const h=await api("POST","/mou/hash",{case_ref:$("qCase").value.trim()});const cams=[...document.querySelectorAll(".qcam:checked")].map(x=>x.value);const obj={mou,requester:creds.u,tier:2,frag:normFrag($("qFrag").value),window_start:$("qWs").value.trim(),window_end:$("qWe").value.trim(),case_hash:h.j.case_hash,purpose:$("qPurpose").value,legal_basis:$("qLegal").value.trim(),cameras:cams,nonce:crypto.randomUUID().replace(/-/g,""),exp:expIso(600000)};const att=await sign(canon(obj));const r=await api("POST","/mou/query",{mou_id:mou,tier:2,plate_fragment:obj.frag,window_start:obj.window_start,window_end:obj.window_end,case_ref:$("qCase").value.trim(),purpose:obj.purpose,legal_basis:obj.legal_basis,cameras:cams,nonce:obj.nonce,expires_ts:obj.exp,attestation:att});$("qmsg").textContent=" "+r.status+" "+JSON.stringify(r.j);}
+async function fileTier3(){const mou=$("tMou").value.trim();const h=await api("POST","/mou/hash",{case_ref:$("tCase").value.trim(),why:$("tWhy").value.trim()});const obj={mou,requester:creds.u,tier:3,frag:normFrag($("tFrag").value),case_hash:h.j.case_hash,why_hash:h.j.why_hash,basis_type:$("tBasis").value,instrument_id:$("tInst").value.trim(),nonce:crypto.randomUUID().replace(/-/g,""),exp:expIso(7*24*3600000)};const att=await sign(canon(obj));const r=await api("POST","/mou/tier3",{mou_id:mou,plate_fragment:obj.frag,case_ref:$("tCase").value.trim(),why:$("tWhy").value.trim(),basis_type:obj.basis_type,instrument_id:obj.instrument_id,nonce:obj.nonce,expires_ts:obj.exp,attestation:att});$("tmsg").textContent=" "+r.status+" "+JSON.stringify(r.j);}
+
+async function viewResult(){const id=$("vId").value.trim();const kind=$("vKind").value;const r=await api("GET","/mou/"+kind+"/"+id);if(r.status!==200){$("vout").innerHTML="denied";return;}const res=r.j.results||{};const rows=[...(res.reads||[]).map(x=>({ts:x.ts,cam:x.cam,plate:x.plate})),...(res.hits||[]).map(x=>({ts:x.ts,cam:x.cam,plate:x.plate}))];$("vout").innerHTML=`<div>status <b>${esc(r.j.status)}</b> · view-only ${esc(r.j.watermark||"")} · receipt <span class="mono">${esc(r.j.receipt_id||"—")}</span></div>`+(rows.length?`<table><tr><th>ts</th><th>cam</th><th>plate</th></tr>${rows.map(x=>`<tr><td>${esc(x.ts)}</td><td>${esc(x.cam)}</td><td>${esc(x.plate)}</td></tr>`).join("")}</table>`:"<div>no rows</div>");}
+
+let lastReceipt=null;
+async function loadReceipt(){const r=await api("GET","/mou/receipts/"+$("rcId").value.trim());lastReceipt=r.j;$("rcout").textContent=r.status+" "+JSON.stringify(r.j);}
+async function verifyReceipt(){if(!lastReceipt){$("rcout").textContent="load a receipt first";return;}const r=await api("POST","/mou/receipts/verify",{id:lastReceipt.id,mou_id:lastReceipt.mou_id,tier:lastReceipt.tier,ts:lastReceipt.ts,commitment:lastReceipt.commitment,city_sig:lastReceipt.city_sig});$("rcout").textContent="verify: "+JSON.stringify(r.j);}
+
+async function fileInterest(){const r=await api("POST","/mou/interests",{mou_id:$("iMou").value.trim(),plate:$("iPlate").value.trim()});$("imsg").textContent=" "+r.status+" "+JSON.stringify(r.j);}
+async function loadStubs(){const sr=await api("GET","/mou/stubs");if(sr.status!==200){$("stubs").textContent="could not load stubs (denied or server error)";return;}const j=sr.j;$("stubs").innerHTML=(j.stubs||[]).map(s=>`<div>${esc(s.ts)} · cam ${esc(s.cam)} · interest <span class="mono">${esc(s.interest||"")}</span> · stub only (no history)</div>`).join("")||"no stubs";}
+</script></body></html>

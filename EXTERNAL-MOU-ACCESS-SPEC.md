@@ -1,6 +1,8 @@
-# SURNIA — External Agency Access via MOU (Spec v0.3, Nov 28, 2026)
+# SURNIA — External Agency Access via MOU (Spec v0.4, Nov 28, 2026)
 
-Status: SPEC ONLY — not built, not in Janus 1.2.8 or 1.3.0-multiagency.
+Status: BUILT as Janus 1.4.0-mou-external (see BUILD-NOTES-MOU.md in
+janus14-mou-external/). v0.4 amendments are the council Round 1 fixes
+(convergence + hostile seats, Nov 28, 2026), marked [v0.4].
 Origin: Corey, Nov 28, 2026 — an agency NOT on SURNIA (example: Jacksonville)
 with an MOU asking to look at Cabot's data. Corey flagged absence of this
 as a deal-killer. This closes that gap on paper first.
@@ -55,6 +57,30 @@ A user credential is issued / a query runs ONLY when all three are live:
 Foundation accreditation active + City scope active + Agency Authorizer
 sign-off for that user and that search.
 
+**The three keys are NOT simultaneous logins.** The Foundation and City
+keys are STANDING authorizations: signed once, expiring with the MOU,
+and checked for live / unexpired / unrevoked status at query time —
+nobody from the Foundation or the City sits in a login session waiting
+to co-approve routine queries. The Authorizer sign-off is a PER-QUERY
+signature on a QUEUED request: the EAU submits (case, purpose, basis),
+the request queues, the Authorizer signs it, and only then does the
+query execute — no co-presence, no shared session. The Tier 3 city
+second key is likewise a queued approval, signed before execution.
+Corollaries, all testable: a queued request cannot execute before its
+countersign; a standing grant that expires mid-queue blocks execution;
+a revocation mid-queue blocks execution.
+
+**Not simultaneous logins (Corey, Nov 28, 2026 clarification):** the three
+keys are NOT three people logged in at the same time. The Foundation and
+City keys are STANDING, signed authorizations made ahead of time, each
+with an expiry and each revocable — the system checks at query time that
+both are still live / unexpired / unrevoked. The Authorizer's sign-off is
+a per-query signature on a queued request: the EAU submits the search
+(case number, purpose, legal basis), it sits queued, the Authorizer signs
+it, and only then does it execute — the two never need to be online
+together. Tier 3's City second key works the same way: a queued approval
+the city supervisor signs before execution, not a co-login.
+
 ## 3. The MOU as a machine-readable object
 An MOU is not just a PDF in a drawer. On execution it is registered as a
 scoped, expiring object:
@@ -75,8 +101,14 @@ requires BEFORE it runs:
 - The searching EAU's own signed sign-off / attestation for that
   search, AND the Agency Authorizer's countersignature (the agency key);
 - A case number, a stated purpose, and the legal basis for that tier —
-  the same case-number and documentation rules internal SURNIA users
-  follow, with no external exception or shortcut;
+  the same documentation rules internal SURNIA users follow, with no
+  external exception or shortcut. [v0.4] One named adaptation, applied
+  identically to every external agency: an external case number is the
+  REQUESTER's own case reference — it is checked against the catch-all
+  ban patterns and stored as a keyed hash (the Compact precedent), and
+  is NEVER validated against the owning city's case list (the requester
+  is not a party to the city's cases) and never confirmed or denied
+  to exist anywhere;
 - An active MOU scope check for that tier / camera set / purpose.
 
 Tier rules (stricter than internal where they differ):
@@ -88,8 +120,40 @@ Tier rules (stricter than internal where they differ):
   (warrant / court order on probable cause, per the Nov 19 tiered draft),
   Authorizer countersign, AND the owning city's supervisor as second
   key. Logged on BOTH audit chains (owner's chain + a verifiable receipt
-  issued to the requester/Foundation registry). 48-hour emergency exception
-  follows the existing tiered draft, with after-the-fact judicial review.
+  issued to the requester/Foundation registry). [v0.4] Externals get NO
+  emergency self-execute path (mirroring Janus 1.3.0's refusal of
+  cross-agency emergency searches): an urgent external Tier 3 uses the
+  ordinary request flow with an expedited owning-city decision, and the
+  Authorizer countersign is never deferred for any tier.
+
+## 4A. The countersign protocol [v0.4 — council hostile-seat controls]
+Signatures are cryptographic, hash-bound, and single-use, or they are
+fiction. The query is a canonical object (requester, tier, fragment,
+window, case hash, purpose, legal basis, MOU id, nonce, expiry),
+canonically serialized. The EAU signs it; the Authorizer's
+countersignature signs its hash; for Tier 3 the city supervisor's
+signature signs the same hash. The executor recomputes the hash from
+the parameters it is about to run and refuses on any mismatch.
+Approvals carry a fresh nonce and a short TTL and are recorded at
+execution — a seen nonce never runs again. There is no list/batch
+signing. At execution, all three keys are revalidated LIVE against
+the registry; suspension or expiry at that moment means nothing runs
+and pending work freezes. The receipt issued for an executed query
+contains ONLY: a random receipt id, the MOU id, the tier, a timestamp,
+an HMAC commitment of the query hash keyed by a city-held secret, and
+the city's signature over those fields — no plate, no case number, no
+camera set, no result count. The city's audit chain is authoritative
+in any dispute. Denials to external callers are uniform: not-found,
+out-of-scope, denied, and suspended are indistinguishable, and every
+externally visible id is a random UUID. The three key holders are
+three distinct natural persons, machine-checked when the MOU is
+registered; the city countersigner for an Authorizer's own Tier 1/2
+query is the named city key holder, and an Authorizer's own Tier 3
+additionally requires the named Tier 3 supervisor (two city
+officials). The City may suspend a single EAU, not only a whole MOU.
+An agency holding an active MOU to a city may not also query that
+city as a Compact partner — the MOU supersedes /share/query for that
+pair.
 
 ## 5. Minimization, always
 Named users only; case-bound queries only; plate + time-window scoped;
