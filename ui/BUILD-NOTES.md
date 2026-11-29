@@ -753,11 +753,20 @@ every one carrying the SPEC GAP marker; key revocation (M19) and the
 router management plane (M21) are shown as spec'd rule / decision
 owed, and the hot-list staleness rule (M35) is shown as **POLICY
 DECISION OWED**, not an invented settable value. The device-demo
-harness was extended from 50 to **71 assertions** (settings beat,
+harness was extended from 50 to **72 assertions** (settings beat,
 sensor-class/Variant A labeling including "no Variant B anywhere",
 inventory gap-labeling checks); exactly one prior assertion changed
 (replay length 11 → 12 steps, because the settings beat is a real
-new step). **71/71 PASS, zero page errors**
+new step). **72/72 PASS, zero page errors**
 (`installer-ui/audit/device-demo-results.txt`). Static greps: zero
 external references, zero "30-day"/"30 days", zero "Variant B",
 Variant A ×6, SPEC GAP ×18.
+
+**Draft -3 addendum (same evening).** A labeling touch only, after
+Corey's parallel-build notice (~21:28 CT): the settings banner now
+states on its face that the real mobile settings surface is being
+built as the **SURNIA Mobile** app's settings screen (separate
+project, build in flight) and that this form is the Variant A design
+sketch. No field content changed. Published as
+`ui/installer-draft-2026-11-28-3.html` per the never-edit-in-place
+convention; harness 72/72 (one assertion added for the banner note).
