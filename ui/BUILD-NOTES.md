@@ -696,3 +696,68 @@ knows a camera's id and agency; everything else is record-only until
 a future tranche gives it a metadata schema. The Nov 27 fixed-camera
 wizard remains a separate local draft; this file extends, and does
 not replace, it.
+
+## Device draft 2 — mobile connection settings + settings-first replay (2026-11-28)
+
+The Device Manager & Install demo gains the launch-gate surface Corey
+asked for on the Nov 28 evening voice call: "we need to see the
+settings menu for exactly how we're going to plug into these mobile
+cameras. Like what addresses are we going to need and how do we put
+them in? And then we need to be able to simulate that and show it
+working." Built by anchored fix scripts on the device-draft-1 source
+(`installer-ui/fix-device-draft2.py`, `fix-device-draft2b.py`) — the
+published draft-1 file was not edited.
+
+**What changed.** The "Watch it work" replay now opens with a
+**connection settings beat**: a human settings form (plain labels,
+pickers, defaults — no config-file editing anywhere in the operating
+flow) covering, at field level, how the in-car computer addresses its
+cameras (addressing mode, in-car network, RTSP pull, RTSP 554 /
+ONVIF 80 ports — NETWORK.md §4/§5), the car's road back to the city
+store (WireGuard hub endpoint, key provisioning reconciled with the
+plug-in wizard, persistent tunnel, in-tunnel ingest address, the
+read-only POST /reads door, NTP-to-server, optional station-LAN sync,
+data-plan sizing), hot-list sync (ACIC MOU file via the city server,
+sync whenever connected, staleness behaviour), and retention /
+store-and-forward (14-day Cabot retention — distinct from the
+vendor's 30 days and the 150-day Arkansas ceiling — drains-or-deletes
+buffer, 14-day edge cap, backfilled marking). Saving the form drives
+the replay: settings saved → unit boots → tunnel up → hot-list sync
+(audit #88413) → patrol reads → tunnel drop → buffer → drain
+(backfilled) → PLT 731 read → in-car alert → POST /reads → audit
+#88414, chain head 88,414 — the draft-12 numbers, unchanged.
+
+**Honesty labels.** The settings form is badged **SIMULATION —
+PROPOSED SETTINGS SURFACE**: the connection design is settled
+(NETWORK.md §10) but no shipping screen collects these fields yet.
+Fields the spec is silent on (in-car addressing scheme and subnet,
+the WireGuard endpoint's street address/port, the in-tunnel ingest
+address, hot-list staleness policy) carry visible **SPEC GAP —
+PROPOSED DEFAULT** markers; nothing invented is presented as settled.
+The data path is labeled **Variant A — CURRENT BUILT DESIGN**
+throughout, with a plain data-path strip (what travels over
+LTE + WireGuard vs what stays in the car) and a FIXED-pole contrast so
+the two sensor classes' paths cannot be confused. The wizard's Done
+step now labels the form the **OPERATING SURFACE** and the
+cameras.json fragment **RECORD VIEW — READ-ONLY, NOT AN EDITOR**.
+
+**Verification.** The field list was then reconciled against the launch-walkthrough
+settings inventory (§5, fields M1–M48): the spec-silent connection
+fields it names — ingest host/port for the car (M7), bridge credential
+provisioning (M8), GPS location source (M10), server public key
+(M15), tunnel addressing/AllowedIPs (M16), keepalive/MTU (M17), key
+enrollment procedure (M18), carrier/SIM/APN (M22), hot-list pull
+endpoint (M32), buffer size cap (M41), buffer encryption key (M42),
+drain throttle (M43), heartbeat interval value (M46) — all appear,
+every one carrying the SPEC GAP marker; key revocation (M19) and the
+router management plane (M21) are shown as spec'd rule / decision
+owed, and the hot-list staleness rule (M35) is shown as **POLICY
+DECISION OWED**, not an invented settable value. The device-demo
+harness was extended from 50 to **71 assertions** (settings beat,
+sensor-class/Variant A labeling including "no Variant B anywhere",
+inventory gap-labeling checks); exactly one prior assertion changed
+(replay length 11 → 12 steps, because the settings beat is a real
+new step). **71/71 PASS, zero page errors**
+(`installer-ui/audit/device-demo-results.txt`). Static greps: zero
+external references, zero "30-day"/"30 days", zero "Variant B",
+Variant A ×6, SPEC GAP ×18.
