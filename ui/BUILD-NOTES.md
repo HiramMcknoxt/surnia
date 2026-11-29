@@ -620,6 +620,56 @@ zero "512 reads", "88,409" exactly once (the D-118 checkpoint
 figure). Full record:
 `~/workspace/noctua-1.0/presentation/HANDOFF-DRAFT12.md`.
 
+## 2026-11-29 — draft 13: the Administrator view (Corey-proof — no terminal)
+
+File: `console-draft-2026-11-29-1.html` (single self-contained HTML
+file; open it in any browser). Draft 12 plus a new **Administrator**
+role and view, under its own banner ("Simulation — proposed
+administrator surface, not in the 1.2.8 code"). All data is
+synthetic; drafts 1–12 are untouched.
+
+**What draft 13 adds.**
+
+- **A system administrator persona** (P. Sandoval, City IT) who
+  manages the *system*, not the data: agencies, cameras, people,
+  settings, the hot list, and chain health across all agencies.
+- **Separation of duties, enforced in the UI.** The administrator
+  opening the Hits Queue, Search, Suppressions, or Hotlist Approvals
+  is refused ("administrator role has no plate-data access") and the
+  refusal is chained; a non-administrator opening the Administrator
+  view is likewise refused and chained. The administrator's own
+  actions (provisioning, camera disable, settings changes, syncs,
+  checkpoint, backup, restore, cleanup, key rotation) chain visibly.
+- **No terminal required.** Every real capability inventoried from
+  the 1.2.8 scripts and API (provisioning incl. disable / new key /
+  authenticator setup / unlock / audit-key pinning, camera and
+  patrol-unit registration, case and partner-agency registries,
+  per-agency hot-list sync and expiry sweep, all startup settings,
+  signed checkpoints, witness publishing, chain verification,
+  evidence bundles, backup / restore, retention cleanup, key
+  rotation, alert-path test) has a visible, working control with
+  plain-language labels (technical names small), consequences and
+  confirm ticks before destructive actions, and effects you can
+  watch: counts and statuses update, and a live activity feed on the
+  Overview shows reads, syncs, and chain events as they happen.
+- **Ceilings enforced on screen.** Days-to-keep above the 150-day
+  Arkansas ceiling and a "happening now" window above 72 hours are
+  refused and chained, exactly as the real server refuses them.
+- **Honest gaps stay visible.** Hardware-key enrollment is labeled
+  spec-only (not in 1.2.8); unsettled patrol-unit connection fields
+  are labeled PROPOSED; the hot-list staleness rule is labeled
+  POLICY DECISION STILL OWED, not invented.
+
+**Verification.** Built by anchored replacements
+(`presentation/fix-draft13.py`, 9 fixes, every anchor asserted) on
+a pristine draft-12 copy. The click-through harness was extended
+with 37 new draft-13 assertions and re-run headless: **183/183
+passed, zero page errors** (all 146 draft-12 assertions included).
+Static greps: zero "NOCTUA", zero "30-day" / "30 days", "88,409"
+exactly once. Full record, including the capability → UI-control
+coverage checklist:
+`~/workspace/noctua-1.0/presentation/HANDOFF-DRAFT13.md`.
+
 ## 2026-11-28 — device draft 1: Device Manager & mobile install
 
 File: `installer-draft-2026-11-28-1.html` (single self-contained HTML
