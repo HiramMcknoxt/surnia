@@ -619,3 +619,80 @@ publishing. Static greps: zero "NOCTUA", zero "30-day" / "30 days",
 zero "512 reads", "88,409" exactly once (the D-118 checkpoint
 figure). Full record:
 `~/workspace/noctua-1.0/presentation/HANDOFF-DRAFT12.md`.
+
+## 2026-11-28 — device draft 1: Device Manager & mobile install
+
+File: `installer-draft-2026-11-28-1.html` (single self-contained HTML
+file; the first device/installer draft published in this folder — the
+Nov 27 Install & Configure wizard draft stayed local).
+
+**What it is.** The admin companion to the operator console, built at
+Corey's direction the day mobile ALPR landed: "we need to see it
+work." Three views in the console's dark visual language, under a
+SIMULATION — SYNTHETIC DATA ONLY banner:
+
+- **Devices.** One inventory for fixed cameras AND patrol-car units.
+  Cabot's 9 fixed cameras are listed individually (CAM-06 shown
+  silent, as /health would flag it); partner counts stay truthful
+  (Ward 8 / Sheriff 9 / Humnoke 1 fixed = 27). The three mobile units
+  from console draft 12 — MOB-UNIT-12 (Cabot, 4 cameras), MOB-UNIT-07
+  (Cabot, 2), MOB-SUNIT-3 (Sheriff, 4) — appear as cards carrying the
+  state an operator actually watches: network path (LTE + WireGuard),
+  hot-list copy state and age (MOB-UNIT-07's stale sync is shown, not
+  hidden), edge buffer state under the drains-or-deletes doctrine,
+  and last read. A mobile unit is one sensor row carrying its
+  cameras, never extra camera rows.
+- **Add a mobile unit.** The plug-in wizard, grounded field-by-field
+  in `installer-ui/INSTALL-UI-SPEC.md` and NETWORK.md §10: unit id
+  (duplicate ids refused), agency tag behind its one-way-door
+  confirmation (set at provisioning, immutable; retag = new id),
+  camera count with each in-car camera's edge name required to equal
+  its registered id character-for-character (a mismatch is flagged
+  "reads refused" and blocks progress), LTE + WireGuard as the only
+  backhaul a moving vehicle can have, a per-unit keypair step, and
+  the spec's verification ladder adapted to mobile (D1 tunnel/D2
+  registry+agency/D3 hot-list sync/D4 test read with the actual skew
+  shown, 0.8 s of the ≤ 5 s rule/D5 first real read as a truthful
+  PENDING). Finish stays disabled until D1–D4 pass; a finished unit
+  joins the inventory as "registered, awaiting first read" and the
+  Done step shows the real `cameras.json` fragment — the only thing
+  the engine itself would hold — beside the record-only fields,
+  labeled as such.
+- **Watch it work.** A step-through replay (Play or Next-step) of the
+  PLT 731 hit the console records, across a live data-path diagram
+  (car → LTE → WireGuard → POST /reads → Janus → audit chain): the
+  unit boots, the tunnel handshakes, the hot list syncs (audit
+  #88413 appears, MOBILE-tagged, a91f…77c0 → b7c1…3e9a), patrol reads
+  flow, the tunnel drops in a dead zone, a read buffers encrypted,
+  the buffer drains marked backfilled, PLT 731 is read and matched
+  **in the car** (the in-car alert screen shows plate, source, 95.8%
+  confidence, and the list's version/sync time — nothing else), the
+  hit crosses via POST /reads into the Hits Queue badged "Mobile
+  read · Unit 12", and audit #88414 chains (→ d3f8…6b21; chain head
+  88,414 — the console's own numbers, unchanged). One honesty note:
+  the replay runs the buffer/drain beat before the hit beat for
+  teaching order, and says so on the step — the hit's true timestamp
+  (22:52:47) fell between the sync and the dead zone.
+
+**Verification.** Built directly (single file, no fix-script needed —
+there was no prior device draft to patch). A new CDP click-through
+harness in the presentation pattern
+(`installer-ui/audit/device-demo-test.mjs`, runner
+`installer-ui/run-verify-device-demo.sh`) drives all three views:
+**50/50 assertions passed, zero page errors** — inventory counts and
+per-unit states, every wizard refusal path (duplicate id,
+unconfirmed agency, missing NDAA attestation, edge-name mismatch,
+missing keypair failing D1) before the happy path, and the
+simulation end to end (tunnel states, buffer hold/drain, in-car
+alert contents, both audit entries, chain head 88,414, reset).
+Static greps: zero external references, zero "30-day"/"30 days".
+
+**Known limits.** Like every draft here, this is a design prototype
+on synthetic data, not connected to a live system: the "live" states
+are scripted, the verification checks simulate the real surfaces the
+spec names (bridge /health, POST /reads, registry, skew), and the
+engine gaps INSTALL-UI-SPEC.md documents still apply — the engine
+knows a camera's id and agency; everything else is record-only until
+a future tranche gives it a metadata schema. The Nov 27 fixed-camera
+wizard remains a separate local draft; this file extends, and does
+not replace, it.

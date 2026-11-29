@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SURNIA — Device Manager &amp; Install (Device Draft, 2026-11-28)</title>
+<!--
+  SURNIA Device Manager & Install — device-management / installer UI
+  DRAFT, 2026-11-28. Companion to INSTALL-UI-SPEC.md and the mobile
+  addenda in docs/NETWORK.md §10 and UI-SPEC.md.
+  VESPER · the evening watch
+  One self-contained file. No external assets, no network calls.
+  DEMO data only: every unit, plate and reading on this page is
+  synthetic. The "Watch it work" view replays, step by step, the
+  mobile hot-list hit the operator console (draft 12) records as
+  audit entries #88413 / #88414 — same unit, same plate, same chain.
+-->
+<style>
+:root{
+  --bg:#0a0f14; --panel:#101820; --panel2:#0d151c; --line:#1e2f3e;
+  --ink:#e8eef2; --muted:#93a5b1; --accent:#2dd4bf; --accent-d:#0e7c6b;
+  --bad:#ff4d42; --warn:#f5b83d; --good:#3ddc84; --amber:#f5b83d;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);
+  font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.45}
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;
+  background:var(--panel2);border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.mark{width:40px;height:40px;border-radius:50%;flex:0 0 auto;
+  background:linear-gradient(180deg,#2a3540 0 52%,#171d23 53%,#0c1116 100%);
+  display:flex;align-items:center;justify-content:center;
+  animation:hover 5s ease-in-out infinite}
+@keyframes hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.mark svg{width:26px;height:26px}
+h1{font-size:19px;margin:0;font-weight:650;letter-spacing:.2px}
+h1 small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.demo-badge{margin-left:auto;background:#4a3410;color:#ffd97a;
+  border:1px solid #8a6d1f;font-weight:700;font-size:12px;
+  padding:5px 12px;border-radius:999px;letter-spacing:1.5px}
+.role-pill{background:#12262b;color:var(--accent);border:1px solid var(--accent-d);
+  font-size:12px;padding:5px 10px;border-radius:999px;font-weight:600}
+.sim-banner{background:#2a2110;border-bottom:1px solid #57450f;color:#ffd97a;
+  padding:8px 20px;font-size:13px;text-align:center}
+.sim-banner b{letter-spacing:.4px}
+.tabs{display:flex;gap:8px;padding:14px 20px 0;max-width:1180px;margin:0 auto;flex-wrap:wrap}
+.tabs button{font:inherit;cursor:pointer;border-radius:8px 8px 0 0;padding:10px 18px;
+  border:1px solid var(--line);border-bottom:none;background:var(--panel2);
+  color:var(--muted);font-weight:600}
+.tabs button.active{background:var(--panel);color:var(--ink);border-color:var(--accent-d)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 60px}
+.view{display:none;background:var(--panel);border:1px solid var(--line);
+  border-radius:0 var(--radius) var(--radius) var(--radius);padding:22px}
+.view.active{display:block}
+.view h2{margin:0 0 4px;font-size:20px}
+.view .sub{color:var(--muted);margin:0 0 18px;font-size:13.5px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.5px;
+  padding:1px 7px;border-radius:999px;border:1px solid var(--line);vertical-align:1px}
+.b-amber{background:#2a2110;color:#ffd97a;border-color:#57450f}
+.b-blue{background:#12283a;color:#8fd0ff;border-color:#1e4a6b}
+.b-grey{background:#1a242e;color:var(--muted)}
+.b-green{background:#0d2a1a;color:#7ce8ab;border-color:#14532d}
+.b-red{background:#33141a;color:#ff9d94;border-color:#6b1e24}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--good);margin-right:7px}
+.dot.off{background:#5b6b76}
+.dot.warn{background:var(--warn)}
+/* summary strip */
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.stat .n{font-size:24px;font-weight:700}
+.stat .l{font-size:12px;color:var(--muted);letter-spacing:.4px}
+/* tables */
+table.dev{width:100%;border-collapse:collapse;font-size:13.5px}
+table.dev th{text-align:left;font-size:11.5px;letter-spacing:.8px;color:var(--muted);
+  padding:6px 8px;border-bottom:1px solid var(--line)}
+table.dev td{padding:7px 8px;border-bottom:1px solid #16222d;vertical-align:top}
+table.dev tr.silent td{background:#221a0d}
+/* mobile cards */
+.mobgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin:6px 0 20px}
+.mobcard{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.mobcard h3{margin:0 0 2px;font-size:16px}
+.mobcard .veh{color:var(--muted);font-size:12.5px;margin-bottom:10px}
+.kv{display:grid;grid-template-columns:118px 1fr;gap:4px 10px;font-size:13px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+/* wizard */
+.wiz{display:grid;grid-template-columns:250px 1fr;gap:18px}
+@media (max-width:860px){.wiz{grid-template-columns:1fr}}
+.steps{background:var(--panel2);border:1px solid var(--line);
+  border-radius:var(--radius);padding:14px;height:fit-content}
+.steps ol{list-style:none;margin:0;padding:0}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:9px 6px;
+  border-radius:8px;color:var(--muted)}
+.steps li .n{width:24px;height:24px;border-radius:50%;flex:0 0 auto;
+  border:2px solid var(--line);display:flex;align-items:center;
+  justify-content:center;font-size:12px;font-weight:700;background:var(--panel)}
+.steps li.cur{color:var(--ink);background:#12262b}
+.steps li.cur .n{border-color:var(--accent);color:var(--accent)}
+.steps li.done{color:var(--ink)}
+.steps li.done .n{border-color:var(--good);background:var(--good);color:#06130b}
+.steps li b{display:block;font-size:14px}
+.steps li span{font-size:12px}
+.install-panel{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.install-panel h3{margin:0 0 8px;font-size:12px;letter-spacing:1px;color:var(--muted)}
+.install-panel table{width:100%;border-collapse:collapse;font-size:12px}
+.install-panel td{padding:3px 0;color:var(--muted)}
+.install-panel td:last-child{text-align:right;color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace}
+fieldset{border:1px solid var(--line);border-radius:8px;
+  padding:14px 16px 6px;margin:0 0 16px}
+legend{font-size:12px;letter-spacing:1px;color:var(--accent);
+  font-weight:700;padding:0 6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
+@media (max-width:640px){.grid{grid-template-columns:1fr}}
+.field{margin-bottom:12px}
+.field label{display:block;font-weight:600;font-size:13.5px;margin-bottom:4px}
+.field .hint{font-size:12px;color:var(--muted);margin-top:3px}
+.field .rec{font-size:11px;color:#ffd97a;background:#2a2110;
+  border:1px solid #57450f;border-radius:5px;padding:1px 6px;margin-left:6px;
+  font-weight:600;letter-spacing:.4px}
+input[type=text],input[type=number],select{width:100%;
+  background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+  border-radius:7px;padding:9px 10px;font-size:14.5px;font-family:inherit}
+input.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+input:focus,select:focus{outline:2px solid var(--accent-d);border-color:var(--accent)}
+input.invalid{border-color:var(--bad)}
+.err{display:none;color:#ffb3ae;font-size:12.5px;margin-top:4px}
+.err.show{display:block}
+.warnbox{display:none;background:#2a2110;border:1px solid #57450f;
+  color:#ffd97a;border-radius:8px;padding:10px 12px;font-size:13px;margin:10px 0}
+.warnbox.show{display:block}
+.checkline{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:8px 0}
+.checkline input{margin-top:3px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+button{font:inherit;cursor:pointer;border-radius:8px;padding:10px 18px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:600}
+button.primary{background:var(--accent-d);border-color:var(--accent);color:#eafffa}
+button:disabled{opacity:.45;cursor:not-allowed}
+.wpanel{display:none}
+.wpanel.active{display:block}
+.checkrow{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;
+  border:1px solid var(--line);border-radius:8px;margin-bottom:8px;background:var(--panel2)}
+.checkrow .st{margin-left:auto;font-weight:700;font-size:12.5px;white-space:nowrap}
+.st.wait{color:var(--muted)} .st.run{color:var(--warn)} .st.pass{color:var(--good)} .st.fail{color:var(--bad)}
+.checkrow p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+pre.jsonfrag{background:#08111a;border:1px solid var(--line);border-radius:8px;
+  padding:12px 14px;font-size:13px;overflow:auto;color:#a7e8d8}
+/* simulation */
+.simgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){.simgrid{grid-template-columns:1fr}}
+.simbox{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.simbox h3{margin:0 0 10px;font-size:15px}
+.diagram{display:flex;align-items:stretch;gap:0;margin:6px 0 14px;flex-wrap:wrap}
+.node{flex:1 1 110px;border:2px solid var(--line);border-radius:8px;padding:10px;
+  text-align:center;font-size:12.5px;background:#0b141d;min-width:104px}
+.node b{display:block;font-size:13.5px}
+.node.active{border-color:var(--accent);box-shadow:0 0 0 2px #0e7c6b55}
+.node.down{border-color:var(--bad)}
+.leg{align-self:center;padding:0 4px;color:var(--muted);font-size:11px;text-align:center;min-width:64px}
+.leg.active{color:var(--accent);font-weight:700}
+.leg.down{color:var(--bad);font-weight:700}
+#simStage{font-size:15px;min-height:44px}
+#simStage .t{font-weight:700}
+#simLog{margin:10px 0 0;padding-left:20px;font-size:13px;color:var(--muted);max-height:300px;overflow:auto}
+#simLog li{margin-bottom:5px}
+#simLog li.cur{color:var(--ink)}
+#simLog .lt{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--accent);font-size:12px}
+.alertscreen{background:#160b0b;border:2px solid #6b1e24;border-radius:10px;
+  padding:14px;text-align:center;display:none}
+.alertscreen.show{display:block}
+.alertscreen .ap{font-size:30px;font-weight:800;letter-spacing:2px;color:#ffb3ae}
+.alertscreen .as{font-size:12.5px;color:#e8b4ae}
+.hitcard{border:1px solid var(--line);border-left:4px solid var(--amber);
+  border-radius:8px;padding:12px 14px;background:#131c14;display:none}
+.hitcard.show{display:block;background:var(--panel)}
+table.audit{width:100%;border-collapse:collapse;font-size:12.5px}
+table.audit th{text-align:left;color:var(--muted);font-size:11px;letter-spacing:.7px;
+  padding:4px 6px;border-bottom:1px solid var(--line)}
+table.audit td{padding:5px 6px;border-bottom:1px solid #16222d;vertical-align:top}
+.hash{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--muted);font-size:11.5px}
+.chain-ok{color:var(--good);white-space:nowrap}
+.plate{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;
+  background:#e8eef2;color:#0a0f14;border-radius:5px;padding:1px 8px;letter-spacing:1px}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="8.2" cy="10" r="3.1" fill="#e8b33d"/><circle cx="15.8" cy="10" r="3.1" fill="#e8b33d"/><circle cx="8.2" cy="10" r="1.3" fill="#0a0f14"/><circle cx="15.8" cy="10" r="1.3" fill="#0a0f14"/><path d="M12 13.5l-1.6 2.2h3.2L12 13.5z" fill="#e8b33d"/><path d="M4 5.5C6 3.6 9 2.8 12 2.8s6 .8 8 2.7" stroke="#e8b33d" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+  <h1>SURNIA — Device Manager &amp; Install
+    <small>Admin surface · fixed cameras and patrol-car (mobile) units · companion to the Install &amp; Configure wizard</small></h1>
+  <span class="role-pill">ADMIN</span>
+  <span class="demo-badge">DEMO</span>
+</header>
+<div class="sim-banner" id="demoBanner"><b>SIMULATION — SYNTHETIC DATA ONLY.</b>
+  Device-management design draft, not in the 1.2.8 code. Nothing on this page is a real device, plate, or reading.
+  Demo clock: <span class="mono">23:05 CT</span>.</div>
+
+<nav class="tabs" role="tablist">
+  <button id="tab-devices" class="active" onclick="switchView('devices')">Devices</button>
+  <button id="tab-add" onclick="switchView('add')">Add a mobile unit</button>
+  <button id="tab-sim" onclick="switchView('sim')">Watch it work</button>
+</nav>
+
+<div class="wrap">
+
+<!-- ================= DEVICES ================= -->
+<section class="view active" id="view-devices">
+  <h2>Device inventory</h2>
+  <p class="sub">Every sensor the system knows: fixed cameras on poles and patrol-car units on the road.
+    A mobile unit is <b>one sensor row carrying its cameras</b> — counted as a vehicle, never as extra cameras.
+    Status below is what the server sees: heartbeat, tunnel, hot-list copy, and the edge buffer that
+    <b>drains-or-deletes</b> — a car is a buffer with a short fuse, never a second plate store.</p>
+
+  <div class="strip">
+    <div class="stat"><div class="n" id="statFixed">27</div><div class="l">FIXED CAMERAS · CABOT 9 · WARD 8 · SHERIFF 9 · HUMNOK 1</div></div>
+    <div class="stat"><div class="n" id="statMobile">3</div><div class="l">MOBILE UNITS · 10 CAMERAS BETWEEN THEM</div></div>
+    <div class="stat"><div class="n" id="statOnline">28 of 30</div><div class="l">SENSORS REPORTING · 1 SILENT · 1 OFFLINE</div></div>
+    <div class="stat"><div class="n">14 days</div><div class="l">NON-HIT RETENTION (CABOT) · STATE CEILING 150</div></div>
+  </div>
+
+  <h3 style="margin:18px 0 6px">Mobile units <span class="badge b-amber">MOBILE</span></h3>
+  <div class="mobgrid" id="mobGrid"></div>
+
+  <h3 style="margin:10px 0 6px">Fixed cameras — Cabot PD (this server)</h3>
+  <table class="dev" id="fixedTable">
+    <thead><tr><th>Camera</th><th>Site</th><th>Status</th><th>Network path</th><th>Hot-list</th><th>Last read</th><th>Reads today</th></tr></thead>
+    <tbody id="fixedBody"></tbody>
+  </table>
+  <p class="sub" style="margin-top:10px">Partner agencies run their own servers under the Compact:
+    <b>Ward PD — 8 fixed cameras</b> · <b>Lonoke Co. Sheriff — 9 fixed cameras</b> · <b>Humnoke — 1 fixed camera</b>.
+    Their devices are managed there, not here; counts above stay truthful about which is which.</p>
+</section>
+
+<!-- ================= ADD A MOBILE UNIT ================= -->
+<section class="view" id="view-add">
+  <h2>Plug in a patrol-car unit</h2>
+  <p class="sub">The same mapping rule as a fixed camera, on wheels: a unit becomes a place in the system when three
+    strings agree — the <b>unit id</b> registered in <span class="mono">cameras.json</span>, the <b>edge camera names</b>
+    in the in-car computer, and the <b>agency tag</b> set at provisioning. The wizard does not finish until the
+    verification checks pass against the real surfaces.</p>
+
+  <div class="wiz">
+    <aside class="steps">
+      <ol id="wSteps">
+        <li data-ws="1" class="cur"><span class="n">1</span><div><b>Unit identity</b><span>Unit id, agency tag, vehicle</span></div></li>
+        <li data-ws="2"><span class="n">2</span><div><b>Cameras</b><span>Count and edge names</span></div></li>
+        <li data-ws="3"><span class="n">3</span><div><b>Network</b><span>LTE + WireGuard tunnel</span></div></li>
+        <li data-ws="4"><span class="n">4</span><div><b>Verify</b><span>Checks against the real surfaces</span></div></li>
+        <li data-ws="5"><span class="n">5</span><div><b>Done</b><span>The unit record</span></div></li>
+      </ol>
+      <div class="install-panel">
+        <h3>THIS INSTALL</h3>
+        <table>
+          <tr><td>Server agency (home)</td><td>cabot</td></tr>
+          <tr><td>Non-hit retention</td><td>14 days</td></tr>
+          <tr><td>Tier 2 window</td><td>24 h</td></tr>
+          <tr><td>Tier 3 basis types</td><td>warrant, court_order</td></tr>
+          <tr><td>Hot list source</td><td>ACIC file · MOU · 4×/day</td></tr>
+          <tr><td>Ingest door</td><td>POST /reads only</td></tr>
+        </table>
+      </div>
+    </aside>
+
+    <div>
+      <!-- STEP 1 -->
+      <div class="wpanel active" id="wp1">
+        <fieldset>
+          <legend>IDENTITY — WHO THIS UNIT IS</legend>
+          <div class="grid">
+            <div class="field">
+              <label for="unitId">Unit id <span style="color:var(--bad)">*</span></label>
+              <input type="text" id="unitId" class="mono" value="MOB-UNIT-14" autocomplete="off">
+              <div class="hint">Pattern <span class="mono">MOB-UNIT-NN</span> (sheriff: <span class="mono">MOB-SUNIT-N</span>). The office assigns it — the next free number on the fleet list, never invented at the car. Lands in <span class="mono">cameras.json</span>; every read this unit sends is stored under it.</div>
+              <div class="err" id="unitIdErr"></div>
+            </div>
+            <div class="field">
+              <label for="agencySel">Agency tag <span style="color:var(--bad)">*</span></label>
+              <select id="agencySel">
+                <option value="cabot" selected>cabot — Cabot PD</option>
+                <option value="sheriff">sheriff — Lonoke Co. Sheriff</option>
+                <option value="ward">ward — Ward PD</option>
+                <option value="humnoke">humnoke — Humnoke PD</option>
+              </select>
+              <div class="hint">Set <b>only</b> via provisioning (<span class="mono">provision.py set-camera-agency</span>). In a multi-agency install an untagged unit's reads are refused at ingest.</div>
+            </div>
+          </div>
+          <div class="warnbox show" id="agencyWarn">⚠ <b>One-way door:</b> the agency tag is set once, at provisioning, and the tool refuses to retag. A unit that genuinely changes agency gets a <b>new unit id</b>. Check the tag before you continue.</div>
+          <label class="checkline"><input type="checkbox" id="agencyConfirm"> <span>I confirm the agency tag above is the agency that owns this vehicle and its data.</span></label>
+          <div class="err" id="agencyErr"></div>
+          <div class="grid" style="margin-top:8px">
+            <div class="field">
+              <label for="vehicleDesc">Vehicle</label>
+              <input type="text" id="vehicleDesc" value="2022 Ford Explorer — Unit 14" autocomplete="off">
+              <div class="hint">Plain language for humans. <span class="rec">RECORD ONLY</span> — the engine keys on the unit id, not the vehicle.</div>
+            </div>
+            <div class="field">
+              <label for="assetTag">Asset tag / VIN (last 6)</label>
+              <input type="text" id="assetTag" class="mono" value="SYN-014" autocomplete="off">
+              <div class="hint">Fleet asset record. <span class="rec">RECORD ONLY</span></div>
+            </div>
+          </div>
+          <label class="checkline"><input type="checkbox" id="ndaaCheck"> <span>The in-car cameras are NDAA §889-compliant (attested from the purchase record).</span></label>
+          <div class="err" id="ndaaErr"></div>
+        </fieldset>
+        <div class="nav"><span></span><button class="primary" id="toStep2" onclick="wizardNext(2)">Continue → Cameras</button></div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="wpanel" id="wp2">
+        <fieldset>
+          <legend>CAMERAS — WHAT THE UNIT SEES WITH</legend>
+          <div class="field" style="max-width:260px">
+            <label for="camCount">Camera count</label>
+            <select id="camCount" onchange="renderCamRows()">
+              <option value="2">2 cameras</option>
+              <option value="4" selected>4 cameras</option>
+            </select>
+            <div class="hint">Typical patrol fit is 2–4. The unit still counts as <b>one</b> sensor row in the console.</div>
+          </div>
+          <table class="dev" id="camTable">
+            <thead><tr><th>Position</th><th>Registered camera id</th><th>Edge camera name (in-car computer)</th><th>Match</th></tr></thead>
+            <tbody id="camBody"></tbody>
+          </table>
+          <p class="hint" style="font-size:12.5px;color:var(--muted)">The single most important numbers on this form: each camera's <b>edge name must equal its registered id, character for character</b> — the same rule as a fixed camera's Frigate name. If they differ, the server sees an unregistered camera and refuses the reads. All of the unit's cameras roll up to its one sensor row.</p>
+          <div class="err" id="camErr"></div>
+        </fieldset>
+        <div class="nav"><button onclick="wizardBack(1)">← Back</button><button class="primary" id="toStep3" onclick="wizardNext(3)">Continue → Network</button></div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="wpanel" id="wp3">
+        <fieldset>
+          <legend>NETWORK — HOW READS GET FROM THE CAR TO THE SERVER</legend>
+          <div class="field">
+            <label>Backhaul</label>
+            <label class="checkline"><input type="radio" name="backhaul" checked disabled> <span><b>LTE/5G + WireGuard tunnel</b> — the only backhaul a moving vehicle can have. The car takes the network plan's Option 3 by necessity, not by fallback. The carrier provides transport only and sees ciphertext to one city endpoint.</span></label>
+            <label class="checkline"><input type="radio" name="backhaul" disabled> <span style="color:var(--muted)">City fiber — not available to a moving vehicle.</span></label>
+            <label class="checkline"><input type="radio" name="backhaul" disabled> <span style="color:var(--muted)">Point-to-point wireless — fixed sites only.</span></label>
+          </div>
+          <div class="grid">
+            <div class="field">
+              <label>WireGuard keypair (per-unit)</label>
+              <button id="wgGen" onclick="genKeypair()">Generate this unit's keypair</button>
+              <div class="hint" id="wgState">Not generated yet. Each unit holds its <b>own</b> keypair under the hub-and-spoke rules — revoking one unit never touches another. The private key never leaves the in-car computer.</div>
+              <div class="mono" id="wgPub" style="font-size:12.5px;color:var(--accent);margin-top:4px"></div>
+            </div>
+            <div class="field">
+              <label for="routerModel">In-vehicle router</label>
+              <input type="text" id="routerModel" value="SYN rugged LTE router" autocomplete="off">
+              <div class="hint">Holds the tunnel up whenever the car is awake. <span class="rec">RECORD ONLY</span></div>
+              <div class="hint" style="margin-top:8px">Data plan sizing <span class="rec">ASSUMPTION — PLAN FOR IT</span>: 5,000–15,000 reads per car per day ≈ 15–45 GB per car per month. Size the plan per car or pool it; the Stage 0 pilot measures the real rate.</div>
+            </div>
+          </div>
+          <div class="warnbox show">Recognition runs <b>in the car</b>: detection, plate recognition, and hot-list matching happen on the in-car computer. What crosses the tunnel is read events only — metadata plus plate crop, ≈102 KB per read. <b>No video is backhauled or retained.</b> When the tunnel drops, the encrypted edge buffer holds reads and <b>drains-or-deletes</b>: on reconnect it drains in timestamp order; anything older than the 14-day retention cap is deleted at the edge, unsent.</div>
+        </fieldset>
+        <div class="nav"><button onclick="wizardBack(2)">← Back</button><button class="primary" id="toStep4" onclick="wizardNext(4)">Continue → Verify</button></div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="wpanel" id="wp4">
+        <fieldset>
+          <legend>VERIFICATION — THE WIZARD DOES NOT FINISH UNTIL THESE PASS</legend>
+          <p class="hint" style="font-size:12.5px;color:var(--muted);margin-top:0">Each check runs against a real surface — no invented endpoints. A failed check says what to do in plain language and can be re-run.</p>
+          <div class="checkrow" id="chk1"><div><b>D1 · Tunnel up</b><p>The unit's WireGuard handshake completes and the server sees its first heartbeat.</p></div><span class="st wait" id="chk1St">WAITING</span></div>
+          <div class="checkrow" id="chk2"><div><b>D2 · Registry + agency check</b><p>The unit id is in <span class="mono">cameras.json</span> AND carries the confirmed agency tag — ingest refuses an untagged unit, so this must pass before any test read.</p></div><span class="st wait" id="chk2St">WAITING</span></div>
+          <div class="checkrow" id="chk3"><div><b>D3 · Hot-list sync</b><p>The unit pulls the current ACIC hot list from the server and reports its copy current — version and entry count shown, never hidden.</p></div><span class="st wait" id="chk3St">WAITING</span></div>
+          <div class="checkrow" id="chk4"><div><b>D4 · Test read lands, clock honest</b><p>A synthetic test plate sent from the car appears as a read under the new unit id, with clock skew ≤ 5 s — the actual skew is shown, not just a tick.</p></div><span class="st wait" id="chk4St">WAITING</span></div>
+          <div class="checkrow" id="chk5"><div><b>D5 · First real read</b><p>A genuine plate read arrives from patrol. May complete minutes later, when traffic passes — the unit may be left as <i>registered, awaiting first read</i>, which is a truthful state, not a failure.</p></div><span class="st wait" id="chk5St">WAITING</span></div>
+          <button id="runChecks" onclick="runChecks()">Run the checks</button>
+          <span class="hint" id="checksNote" style="font-size:12.5px;color:var(--muted);margin-left:8px"></span>
+        </fieldset>
+        <div class="nav"><button onclick="wizardBack(3)">← Back</button><button class="primary" id="finishBtn" disabled onclick="wizardFinish()">Finish — register the unit</button></div>
+      </div>
+
+      <!-- STEP 5 -->
+      <div class="wpanel" id="wp5">
+        <fieldset>
+          <legend>DONE — THE UNIT IS A PLACE IN THE SYSTEM</legend>
+          <p style="margin-top:0">What the engine itself now holds — the whole of it:</p>
+          <pre class="jsonfrag" id="jsonFrag"></pre>
+          <table class="dev" style="margin-top:12px">
+            <tbody id="recordBody"></tbody>
+          </table>
+          <p class="hint" style="font-size:12.5px;color:var(--muted)">Fields marked <span class="rec">RECORD ONLY</span> live in the install record for the humans who maintain the fleet; the engine does not read them yet, and this page will not pretend otherwise. The unit appears in the operator console badged <span class="badge b-amber">MOBILE</span> from its first read.</p>
+        </fieldset>
+        <div class="nav"><button onclick="switchView('devices')">← Back to Devices</button><button class="primary" onclick="switchView('sim')">Watch a unit work →</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WATCH IT WORK ================= -->
+<section class="view" id="view-sim">
+  <h2>Watch it work — the PLT 731 hit, step by step</h2>
+  <p class="sub">A replay of the night the operator console already records: <b>MOB-UNIT-12</b> comes online, syncs its
+    hot list, patrols, loses its tunnel, buffers, drains — and reads <b>PLT 731</b>. Every stage below is a stage the
+    real system performs; the audit entries that appear are the console's own <span class="mono">#88413</span> and
+    <span class="mono">#88414</span>, hashes and all. Step through it, or press play.</p>
+
+  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+    <button class="primary" id="simPlay" onclick="simPlayPause()">▶ Play</button>
+    <button id="simNext" onclick="simStep()">Next step →</button>
+    <button id="simReset" onclick="simReset()">Reset</button>
+    <span class="hint" id="simCount" style="align-self:center;color:var(--muted);font-size:13px">Step 0 of 11</span>
+  </div>
+
+  <div class="diagram" id="diagram">
+    <div class="node" id="nodeCar"><b>🚓 MOB-UNIT-12</b>in-car computer · 4 cameras</div>
+    <div class="leg" id="legLte">LTE<br>carrier</div>
+    <div class="node" id="nodeTunnel"><b>WireGuard</b>tunnel · per-unit key</div>
+    <div class="leg" id="legIngest">POST /reads<br>only door</div>
+    <div class="node" id="nodeServer"><b>City server</b>Janus · city-owned store</div>
+    <div class="leg" id="legChain">hash-chained</div>
+    <div class="node" id="nodeChain"><b>Audit chain</b>every event, linked</div>
+  </div>
+
+  <div id="simStage"><span class="t">Ready.</span> Press Play or Next step — the unit is dark, its tunnel is down, and its hot-list copy is from the previous shift.</div>
+
+  <div class="simgrid" style="margin-top:14px">
+    <div class="simbox">
+      <h3>In the car</h3>
+      <dl class="kv">
+        <dt>Unit state</dt><dd id="simUnitState">Off — dark</dd>
+        <dt>Tunnel</dt><dd id="simTunnel">Down</dd>
+        <dt>Hot-list copy</dt><dd id="simHotlist">Previous shift's copy · stale</dd>
+        <dt>Edge buffer</dt><dd id="simBuffer">Empty</dd>
+        <dt>Reads sent</dt><dd id="simReads">0</dd>
+      </dl>
+      <div class="alertscreen" id="alertScreen" style="margin-top:12px">
+        <div style="font-size:12px;letter-spacing:1.5px;color:#ff9d94;font-weight:700">⚠ HOT-LIST HIT — IN-CAR ALERT</div>
+        <div class="ap" id="alertPlate">PLT 731</div>
+        <div class="as" id="alertMeta">Detective hotlist entry — vehicle used in a series of catalytic-converter thefts<br>
+        Match confidence 95.8% · Hot list: 214 entries · synced 22:52:31 CT<br>
+        <i>Alerting surface only — no search originates from this car.</i></div>
+      </div>
+      <h3 style="margin-top:16px">Event log</h3>
+      <ol id="simLog"></ol>
+    </div>
+    <div class="simbox">
+      <h3>At the server — what the console sees</h3>
+      <div class="hitcard" id="consoleHit">
+        <div><span class="badge b-blue">INVESTIGATIVE</span> <span class="badge b-grey mono">Case CAB-2026-1190</span> <span class="badge b-amber">Mobile read · Unit 12</span> <span class="badge b-amber">Unverified</span></div>
+        <p style="margin:8px 0 2px">Plate <span class="plate">PLT 731</span> — red hatchback, S Pine St @ E Main St — patrol, moving · 22:52:47 CT · Confidence 95.8%</p>
+        <p style="margin:0;font-size:12.5px;color:var(--muted)">Record source: Sample: Detective hotlist entry. Flows through the same verify / dispatch workflow as a fixed-camera hit — no separate queue, no separate rules.</p>
+      </div>
+      <p class="hint" id="consoleWait" style="font-size:13px;color:var(--muted)">The Hits Queue is empty. Nothing reaches the console until the car sends it — watch the tunnel.</p>
+      <h3 style="margin-top:14px">Audit chain — <span id="chainHead">88,412 entries</span></h3>
+      <table class="audit">
+        <thead><tr><th>#</th><th>Time</th><th>Actor</th><th>Event</th><th>Detail</th><th>Hash</th><th></th></tr></thead>
+        <tbody id="simAuditBody">
+          <tr><td colspan="7" style="color:var(--muted)">No new entries yet — the chain grows only when something actually happens.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</div>
+
+<footer>SURNIA device-management design draft · Simulation — proposed design, not in the 1.2.8 code · Synthetic data only ·
+Retention shown is the Cabot proposal (14 days); the Arkansas ceiling is 150 days. A patrol car is never a second plate store.</footer>
+
+<script>
+// VESPER · the evening watch
+// SURNIA Device Manager & Install demo — all state is in-page, all data synthetic.
+
+// ---------- view switching ----------
+function switchView(v){
+  for(const name of ['devices','add','sim']){
+    document.getElementById('view-'+name).classList.toggle('active', name===v);
+    document.getElementById('tab-'+name).classList.toggle('active', name===v);
+  }
+  window.scrollTo({top:0});
+}
+
+// ---------- inventory ----------
+const FIXED = [
+  // id, site, status cls, status text, network, last read, reads
+  ['CAM-01','Richie Road Park entrance','on','Online','City fiber','23:04:12','4,936'],
+  ['CAM-02','W Main St @ N 2nd St','on','Online','City fiber','23:03:58','5,104'],
+  ['CAM-03','Hwy 321 @ Richie Rd','on','Online','City fiber','23:04:01','4,771'],
+  ['CAM-04','S Pine St @ E Main St','on','Online','Point-to-point wireless','23:02:44','4,402'],
+  ['CAM-05','Hwy 89 @ Mt Tabor Rd','on','Online','City fiber','23:04:09','4,958'],
+  ['CAM-06','Elm St @ Hwy 5','warn','Silent — no reads in 24 h','LTE + WireGuard','Nov 27 · 22:41','0'],
+  ['CAM-07','Kerr Rd @ Hwy 321','on','Online','City fiber','23:03:51','4,689'],
+  ['CAM-08','E Main St @ Hwy 89','on','Online','City fiber','23:04:05','5,021'],
+  ['CAM-09','Justice Center lot','on','Online','City fiber','23:03:47','3,912'],
+];
+const MOBILE = [
+  {id:'MOB-UNIT-12', agency:'Cabot PD', veh:'Patrol vehicle · 4 cameras', status:'on', statusText:'Online — on patrol',
+   net:'LTE + WireGuard · tunnel up', sync:'Current · 214 entries · synced 22:52:31 CT (13 min ago)',
+   buffer:'Empty — drains-or-deletes', last:'22:52:47 CT — PLT 731 · hot-list hit', reads:'63'},
+  {id:'MOB-UNIT-07', agency:'Cabot PD', veh:'Patrol vehicle · 2 cameras', status:'warn', statusText:'Tunnel down 4 min — buffering',
+   net:'LTE + WireGuard · reconnecting', sync:'Current at last sync · 214 entries · 22:41:07 CT (stale 24 min — shown, not hidden)',
+   buffer:'3 reads held — drain on reconnect; deleted unsent at the 14-day cap', last:'23:01:19 CT — read held in buffer', reads:'37'},
+  {id:'MOB-SUNIT-3', agency:'Lonoke Co. Sheriff', veh:'Patrol vehicle · 4 cameras', status:'off', statusText:'Offline — off shift, at the station',
+   net:'Station LAN when parked · LTE + WireGuard on the road', sync:'Synced 21:58:02 CT over the station LAN',
+   buffer:'Empty', last:'21:57:40 CT', reads:'57'},
+];
+function renderInventory(){
+  document.getElementById('fixedBody').innerHTML = FIXED.map(r =>
+    `<tr${r[2]==='warn'?' class="silent"':''}><td class="mono">${r[0]}</td><td>${r[1]}</td>
+     <td><span class="dot ${r[2]==='on'?'':r[2]}"></span>${r[3]}</td><td>${r[4]}</td>
+     <td style="color:var(--muted)">— matched at the server</td><td class="mono">${r[5]}</td><td>${r[6]}</td></tr>`).join('');
+  document.getElementById('mobGrid').innerHTML = MOBILE.map(u =>
+    `<div class="mobcard" id="card-${u.id}">
+       <h3><span class="dot ${u.status==='on'?'':u.status}"></span><span class="mono">${u.id}</span> <span class="badge b-amber">MOBILE</span></h3>
+       <div class="veh">${u.veh} · <span class="badge b-blue">${u.agency}</span> · ${u.statusText}</div>
+       <dl class="kv">
+         <dt>Network path</dt><dd class="m-net">${u.net}</dd>
+         <dt>Hot-list copy</dt><dd class="m-sync">${u.sync}</dd>
+         <dt>Edge buffer</dt><dd class="m-buffer">${u.buffer}</dd>
+         <dt>Last read</dt><dd class="m-last">${u.last}</dd>
+         <dt>Reads today</dt><dd>${u.reads}</dd>
+       </dl>
+     </div>`).join('');
+}
+renderInventory();
+
+// ---------- plug-in wizard ----------
+let wizStep = 1, keypairReady = false;
+const EXISTING_IDS = ['MOB-UNIT-12','MOB-UNIT-07','MOB-SUNIT-3'];
+function showWiz(n){
+  wizStep = n;
+  for(let i=1;i<=5;i++){
+    document.getElementById('wp'+i).classList.toggle('active', i===n);
+  }
+  document.querySelectorAll('#wSteps li').forEach(li => {
+    const s = +li.dataset.ws;
+    li.classList.toggle('cur', s===n);
+    li.classList.toggle('done', s<n);
+    li.querySelector('.n').textContent = s<n ? '✓' : s;
+  });
+  if(n===2) renderCamRows();
+}
+function err(id, msg){ const e=document.getElementById(id); e.textContent=msg||''; e.classList.toggle('show', !!msg); }
+function validateIdentity(){
+  let ok = true;
+  const id = document.getElementById('unitId').value.trim();
+  const agency = document.getElementById('agencySel').value;
+  const idEl = document.getElementById('unitId');
+  idEl.classList.remove('invalid'); err('unitIdErr'); err('agencyErr'); err('ndaaErr');
+  if(!/^MOB-(UNIT-\d{2}|SUNIT-\d)$/.test(id)){
+    err('unitIdErr','Unit id must match the pattern MOB-UNIT-NN (or MOB-SUNIT-N for the Sheriff).'); idEl.classList.add('invalid'); ok=false;
+  } else if(EXISTING_IDS.includes(id)){
+    err('unitIdErr', id+' is already registered — the office assigns the next free number.'); idEl.classList.add('invalid'); ok=false;
+  } else if(agency==='sheriff' && !id.includes('SUNIT')){
+    err('unitIdErr','Sheriff units carry the MOB-SUNIT-N form.'); idEl.classList.add('invalid'); ok=false;
+  } else if(agency!=='sheriff' && id.includes('SUNIT')){
+    err('unitIdErr','The MOB-SUNIT-N form is reserved for Sheriff units.'); idEl.classList.add('invalid'); ok=false;
+  }
+  if(!document.getElementById('agencyConfirm').checked){
+    err('agencyErr','Confirm the agency tag before continuing — it cannot be changed afterwards.'); ok=false;
+  }
+  if(!document.getElementById('ndaaCheck').checked){
+    err('ndaaErr','The NDAA §889 attestation is required to register a unit.'); ok=false;
+  }
+  return ok;
+}
+const POSITIONS = ['Front windshield','Rear window','Driver side','Passenger side'];
+function renderCamRows(){
+  const id = document.getElementById('unitId').value.trim() || 'MOB-UNIT-14';
+  const n = +document.getElementById('camCount').value;
+  document.getElementById('camBody').innerHTML = POSITIONS.slice(0,n).map((p,i) =>
+    `<tr><td>${p}</td><td class="mono reg-id">${id}-${i+1}</td>
+     <td><input type="text" class="mono edge-name" value="${id}-${i+1}" oninput="camMatch(this)"></td>
+     <td class="match" style="color:var(--good);font-weight:700">✓ equal</td></tr>`).join('');
+  err('camErr');
+}
+function camMatch(input){
+  const row = input.closest('tr');
+  const reg = row.querySelector('.reg-id').textContent;
+  const cell = row.querySelector('.match');
+  const eq = input.value === reg;
+  cell.textContent = eq ? '✓ equal' : '✗ differs — reads refused';
+  cell.style.color = eq ? 'var(--good)' : 'var(--bad)';
+  input.classList.toggle('invalid', !eq);
+}
+function validateCameras(){
+  const rows = [...document.querySelectorAll('#camBody tr')];
+  for(let i=0;i<rows.length;i++){
+    const reg = rows[i].querySelector('.reg-id').textContent;
+    const val = rows[i].querySelector('.edge-name').value;
+    if(val !== reg){
+      err('camErr', `Camera ${i+1}: the edge name does not equal its registered id — the server would see an unregistered camera and refuse its reads. Fix the name, not the id.`);
+      return false;
+    }
+  }
+  err('camErr'); return true;
+}
+function wizardNext(n){
+  if(n===2 && !validateIdentity()) return;
+  if(n===3 && !validateCameras()) return;
+  showWiz(n);
+}
+function wizardBack(n){ showWiz(n); }
+function genKeypair(){
+  keypairReady = true;
+  document.getElementById('wgPub').textContent = 'public key: wg-pub 7f3a…c291 (synthetic — the private key never leaves the car)';
+  document.getElementById('wgState').innerHTML = 'Keypair generated on the in-car computer. The server keeps the <b>public</b> key only.';
+  document.getElementById('wgGen').disabled = true;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function runChecks(){
+  const btn = document.getElementById('runChecks'); btn.disabled = true;
+  const set = (i, cls, txt) => { const s = document.getElementById('chk'+i+'St'); s.className = 'st '+cls; s.textContent = txt; };
+  for(let i=1;i<=5;i++) set(i,'wait','WAITING');
+  document.getElementById('finishBtn').disabled = true;
+  // D1 — tunnel (needs the keypair from the Network step)
+  set(1,'run','RUNNING'); await sleep(400);
+  if(keypairReady) set(1,'pass','PASS · handshake 22 ms');
+  else set(1,'fail','FAIL — no keypair: go back to Network and generate this unit\u2019s keypair');
+  // D2 — registry + agency
+  set(2,'run','RUNNING'); await sleep(400);
+  set(2,'pass','PASS · registered, tagged '+document.getElementById('agencySel').value);
+  // D3 — hot-list sync
+  set(3,'run','RUNNING'); await sleep(500);
+  set(3,'pass','PASS · copy current · 214 entries');
+  // D4 — test read + skew
+  set(4,'run','RUNNING'); await sleep(500);
+  set(4,'pass','PASS · test read landed · skew 0.8 s (≤ 5 s)');
+  // D5 — first real read may lag; a truthful pending, not a failure
+  set(5,'run','PENDING — AWAITING FIRST READ');
+  const d1ok = document.getElementById('chk1St').classList.contains('pass');
+  if(d1ok){
+    document.getElementById('finishBtn').disabled = false;
+    document.getElementById('checksNote').textContent = 'Checks D1–D4 pass. D5 may complete on patrol — finishing now leaves the unit registered, awaiting first read.';
+  } else {
+    document.getElementById('checksNote').textContent = 'D1 failed — fix it and re-run. The wizard does not finish on a failed check.';
+  }
+  btn.disabled = false;
+}
+function wizardFinish(){
+  const id = document.getElementById('unitId').value.trim();
+  const agency = document.getElementById('agencySel').value;
+  const n = +document.getElementById('camCount').value;
+  document.getElementById('jsonFrag').textContent =
+    '{\n  "' + id + '": { "agency": "' + agency + '" }\n}';
+  const names = POSITIONS.slice(0,n).map((p,i)=>`${id}-${i+1} (${p.toLowerCase()})`).join('<br>');
+  document.getElementById('recordBody').innerHTML =
+    `<tr><td class="mono">${id}</td><td>Unit id — in <span class="mono">cameras.json</span></td></tr>
+     <tr><td>${agency}</td><td>Agency tag — set at provisioning, immutable</td></tr>
+     <tr><td>${document.getElementById('vehicleDesc').value}</td><td>Vehicle <span class="rec" style="font-size:11px;color:#ffd97a">RECORD ONLY</span></td></tr>
+     <tr><td class="mono" style="font-size:12px">${names}</td><td>Cameras — edge names equal registered ids; one sensor row</td></tr>
+     <tr><td>LTE + WireGuard</td><td>Backhaul — Option 3, per-unit keypair</td></tr>
+     <tr><td>Registered — awaiting first read</td><td>Status (D5 pending is a truthful state)</td></tr>`;
+  // the new unit joins the inventory, in its truthful state
+  MOBILE.push({id, agency: document.getElementById('agencySel').selectedOptions[0].textContent.split('—')[1].trim(),
+    veh:'Patrol vehicle · '+n+' cameras', status:'warn', statusText:'Registered — awaiting first read',
+    net:'LTE + WireGuard · tunnel verified at install', sync:'Current · 214 entries · synced at install',
+    buffer:'Empty', last:'— no read yet', reads:'0'});
+  renderInventory();
+  document.getElementById('statMobile').textContent = MOBILE.length;
+  showWiz(5);
+}
+
+// ---------- watch it work ----------
+function auditRow(num, time, actor, event, detail, hash){
+  const body = document.getElementById('simAuditBody');
+  if(body.querySelector('td[colspan]')) body.innerHTML = '';
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td class="mono">${num}</td><td class="mono">${time}</td><td>${actor}</td><td>${event}</td>
+    <td>${detail} <span class="badge b-amber">MOBILE</span></td><td class="hash">${hash}</td><td class="chain-ok">✓ linked</td>`;
+  body.appendChild(tr);
+  return tr;
+}
+function logLine(t, text){
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="lt">${t}</span> ${text}`;
+  document.getElementById('simLog').appendChild(li);
+  [...document.getElementById('simLog').children].forEach(x => x.classList.remove('cur'));
+  li.classList.add('cur');
+}
+const $ = id => document.getElementById(id);
+const SIM = [
+  {t:'22:52:11', title:'The unit wakes up',
+   say:'<span class="t">22:52:11 — Ignition on.</span> MOB-UNIT-12\u2019s in-car computer boots and its four cameras come live. Recognition will happen here, in the car — not at the server.',
+   fx(){ $('nodeCar').classList.add('active'); $('simUnitState').textContent = 'Awake — edge computer up · 4 cameras live'; logLine('22:52:11','Edge computer boots · cameras live · hot-list copy is last shift\u2019s'); }},
+  {t:'22:52:19', title:'The tunnel comes up',
+   say:'<span class="t">22:52:19 — WireGuard handshake.</span> Over the LTE carrier — which sees only ciphertext to one city endpoint — the unit\u2019s own keypair opens its tunnel to the city server. Revoking this unit would touch no other.',
+   fx(){ $('nodeTunnel').classList.add('active'); $('legLte').classList.add('active'); $('legLte').innerHTML = 'LTE ▲<br>tunnel up'; $('simTunnel').textContent = 'Up — handshake 22:52:19 CT · per-unit key'; $('simUnitState').textContent = 'Online — on patrol'; logLine('22:52:19','WireGuard tunnel up over LTE · heartbeat seen at the server'); }},
+  {t:'22:52:31', title:'The hot list syncs',
+   say:'<span class="t">22:52:31 — Hot-list sync.</span> The server hands the car the current ACIC list — the same file the agency receives under its MOU, four times a day. The car will match locally, and its screen will always show this version and time. The sync itself is written into the chain.',
+   fx(){ $('simHotlist').textContent = 'Current · 214 entries · synced 22:52:31 CT'; auditRow('88413','22:52:31','system','Hot-list sync · mobile unit','<span class="mono">MOB-UNIT-12 · in-car hot-list copy current · 214 entries</span>','a91f…77c0 → b7c1…3e9a'); $('chainHead').textContent = '88,413 entries'; logLine('22:52:31','Hot list synced · 214 entries · audit #88413 chained'); }},
+  {t:'22:52', title:'Patrol reads — no match',
+   say:'<span class="t">On patrol.</span> The cameras read plates continuously; each read event — metadata plus plate crop, ≈102 KB — crosses the tunnel to the store. No video is backhauled, ever. Two ordinary reads: no match, no alert, no fuss.',
+   fx(){ $('simReads').textContent = '2'; logLine('22:52:38','Read KPL 208 — no match · event sent (102 KB)'); logLine('22:52:44','Read DVN 664 — no match · event sent (102 KB)'); }},
+  {t:'22:53', title:'The tunnel drops',
+   say:'<span class="t">A dead zone.</span> The carrier fades on S Pine St and the tunnel drops. Nothing panics: the car keeps reading, and what it cannot send, it holds — encrypted, with no query interface and no screen. The server notices a silent unit within one heartbeat interval.',
+   fx(){ $('nodeTunnel').classList.add('down'); $('legLte').classList.remove('active'); $('legLte').classList.add('down'); $('legLte').innerHTML = 'LTE ✕<br>dead zone'; $('simTunnel').textContent = 'Down — dead zone · unit is buffering'; logLine('22:53:02','Tunnel down · store-and-forward begins'); }},
+  {t:'22:53', title:'A read is buffered',
+   say:'<span class="t">Buffered, not lost — and not kept.</span> One read sits in the encrypted buffer. It will drain on reconnect, in timestamp order; if it were still there at the 14-day retention cap, the car would delete it unsent. The buffer drains-or-deletes.',
+   fx(){ $('simBuffer').textContent = '1 read held — encrypted · no query interface'; logLine('22:53:20','Read BKW 317 captured offline · held in buffer'); }},
+  {t:'22:54', title:'The drain',
+   say:'<span class="t">Signal returns.</span> The tunnel re-opens and the buffer drains in timestamp order through the only ingest door there is. The held read arrives marked <span class="mono">backfilled</span> and is matched on arrival, presented as late.',
+   fx(){ $('nodeTunnel').classList.remove('down'); $('legLte').classList.remove('down'); $('legLte').classList.add('active'); $('legLte').innerHTML = 'LTE ▲<br>tunnel up'; $('simTunnel').textContent = 'Up — re-established 22:54:03 CT'; $('simBuffer').textContent = 'Empty — drained in timestamp order'; $('simReads').textContent = '3'; logLine('22:54:03','Buffer drained · BKW 317 arrived marked backfilled · no match'); }},
+  {t:'22:52:47', title:'The read (replayed at its true time)',
+   say:'<span class="t">22:52:47 — The front camera reads PLT 731.</span> (The replay shows this at its true timestamp — in the night itself it landed between the sync and the dead zone.) A red hatchback, S Pine St @ E Main St, moving traffic.',
+   fx(){ logLine('22:52:47','Front camera reads PLT 731 · red hatchback · S Pine St @ E Main St'); }},
+  {t:'22:52:47', title:'The match happens in the car',
+   say:'<span class="t">Local match.</span> The plate is checked against the copy in the car — the one synced at 22:52:31 — and the officer is alerted <b>now</b>, in the car, not after a server round trip. The alert screen shows the plate, the source, the confidence, and the list\u2019s version and sync time. Nothing else. It is an alerting surface, not a search terminal.',
+   fx(){ $('alertScreen').classList.add('show'); logLine('22:52:47','MATCH — PLT 731 is on the in-car hot list · officer alerted in the car'); }},
+  {t:'22:52:48', title:'The hit crosses the tunnel',
+   say:'<span class="t">One event, one door.</span> The hit event crosses the tunnel and enters the city-owned store through <span class="mono">POST /reads</span> — the same door every fixed camera uses. On the console it joins the same Hits Queue as any fixed hit.',
+   fx(){ $('legIngest').classList.add('active'); $('nodeServer').classList.add('active'); $('consoleHit').classList.add('show'); $('consoleWait').style.display = 'none'; logLine('22:52:48','Hit event → POST /reads → city-owned store · Hits Queue'); }},
+  {t:'22:52:48', title:'The chain remembers',
+   say:'<span class="t">Chained.</span> The hit is written into the hash-chained audit log with its MOBILE tag — entry #88414, linked to the sync entry before it. This is the same hit, the same chain, the operator console (draft 12) shows: a reader can follow it from in-car alert to disposition without leaving the log.',
+   fx(){ $('nodeChain').classList.add('active'); $('legChain').classList.add('active'); auditRow('88414','22:52:47','system','Hit raised · mobile read','<span class="mono">PLT 731 · CAB-2026-1190</span>','b7c1…3e9a → d3f8…6b21'); $('chainHead').textContent = '88,414 entries'; logLine('22:52:48','Audit #88414 chained · MOBILE · chain head 88,414'); }},
+];
+let simIdx = 0, simTimer = null;
+function simStep(){
+  if(simIdx >= SIM.length){ simPause(); return; }
+  const s = SIM[simIdx];
+  s.fx();
+  $('simStage').innerHTML = s.say;
+  simIdx++;
+  $('simCount').textContent = `Step ${simIdx} of ${SIM.length}` + (simIdx===SIM.length ? ' — replay complete' : '');
+  if(simIdx >= SIM.length) simPause();
+}
+function simPause(){
+  if(simTimer){ clearInterval(simTimer); simTimer = null; $('simPlay').textContent = '▶ Play'; }
+}
+function simPlayPause(){
+  if(simTimer){ simPause(); return; }
+  if(simIdx >= SIM.length) simReset();
+  $('simPlay').textContent = '⏸ Pause';
+  simTimer = setInterval(simStep, 2100);
+  simStep();
+}
+function simReset(){
+  simPause(); simIdx = 0;
+  $('simCount').textContent = 'Step 0 of '+SIM.length;
+  $('simStage').innerHTML = '<span class="t">Ready.</span> Press Play or Next step — the unit is dark, its tunnel is down, and its hot-list copy is from the previous shift.';
+  $('simLog').innerHTML = '';
+  $('simAuditBody').innerHTML = '<tr><td colspan="7" style="color:var(--muted)">No new entries yet — the chain grows only when something actually happens.</td></tr>';
+  $('chainHead').textContent = '88,412 entries';
+  $('simUnitState').textContent = 'Off — dark';
+  $('simTunnel').textContent = 'Down';
+  $('simHotlist').textContent = 'Previous shift\u2019s copy · stale';
+  $('simBuffer').textContent = 'Empty';
+  $('simReads').textContent = '0';
+  $('alertScreen').classList.remove('show');
+  $('consoleHit').classList.remove('show');
+  $('consoleWait').style.display = '';
+  for(const id of ['nodeCar','nodeTunnel','nodeServer','nodeChain']) $(id).classList.remove('active','down');
+  for(const id of ['legLte','legIngest','legChain']){ $(id).classList.remove('active','down'); }
+  $('legLte').innerHTML = 'LTE<br>carrier';
+}
+</script>
+</body>
+</html>
