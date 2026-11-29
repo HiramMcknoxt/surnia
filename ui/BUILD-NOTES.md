@@ -559,3 +559,63 @@ its label, the untagged-vendor pair, the private Home Depot row
 outside Cabot's count, the checked-none panel, and the source
 note's 27 / 28 / FOIA content. Static greps: zero "NOCTUA", zero
 "30-day", zero "512 reads".
+## 2026-11-28 — draft 12: mobile (patrol-car) ALPR
+
+File: `console-draft-2026-11-28-1.html` (single self-contained HTML
+file; open it in any browser). Draft 11 plus **mobile ALPR**:
+patrol-car-mounted plate readers as a first-class sensor class in
+the multi-agency simulation, under the same banner ("Simulation —
+proposed multi-agency design, not in the 1.2.8 code"). All data is
+synthetic; drafts 1–11 are untouched.
+
+**What draft 12 adds.**
+
+- **Mobile units on the Agencies board.** Cabot PD gains
+  MOB-UNIT-12 (patrol vehicle, 4 cameras) and MOB-UNIT-07 (patrol
+  vehicle, 2 cameras); Lonoke Co. Sheriff gains MOB-SUNIT-3 (patrol
+  vehicle, 4 cameras). Each row is badged "Mobile", carries Active
+  status and a reads count, and belongs to its agency. Counting
+  stays truthful: a mobile unit is a vehicle carrying cameras, not
+  a camera — the fixed agency counts (Cabot 9 / Ward 8 / Sheriff 9 /
+  Humnoke 1 = 27) do not change; the board goes to 40 rows, the
+  agency filters label the split ("9 fixed + 2 mobile"), and the
+  county roll-up counts the 3 mobile units (10 cameras between
+  them) separately from the 27 fixed cameras.
+- **A mobile hot-list hit.** PLT 731, read by MOB-UNIT-12 at
+  "S Pine St @ E Main St — patrol, moving", sits in the Hits Queue
+  badged "Mobile read · Unit 12" with a "Sample:" record source,
+  and flows through the same compare / verify / dispatch workflow
+  as every fixed hit.
+- **MOBILE-tagged audit trail.** The hit's pre-seeded chain entries
+  (#88413 hot-list sync for MOB-UNIT-12, #88414 hit raised) carry a
+  visible MOBILE tag — the chain head advances to 88,414 entries —
+  and entries chained live from the mobile hit or the mobile plate
+  (dispatch, searches, Tier 3 events) carry the tag too.
+- **Tier 3 parity for mobile reads.** No mobile shortcut and no
+  extra mobile barrier: a Tier 3 search for PLT 731 without a
+  judicial instrument is refused and the refusal is chained (the
+  chained no-instrument refusal now applies identically to fixed
+  plates); with an instrument + case number the request pends, the
+  requester cannot approve their own request (refused, chained),
+  and a second supervisor's approval executes and returns the
+  mobile-collected reads, each tagged mobile. Draft 11 pended
+  Tier 3 requests forever — draft 12 adds the approve-&-execute
+  step on the pending row; the gates themselves are unchanged.
+- **System Health.** A Mobile units inventory card lists all three
+  units with their agencies and Mobile label; the 14/14 enrollment
+  figure is unchanged and labeled fixed-cameras-only.
+
+**Verification.** Built by anchored replacements
+(`presentation/fix-draft12.py`, 30 fixes, every anchor asserted) on
+a pristine draft-11 copy. The click-through harness was extended
+with 18 new draft-12 assertions and re-run headless: **146/146
+passed, zero page errors**. Eleven draft-11 assertions were updated
+— each a direct, documented consequence of the mobile additions
+(queue 4→5 hits, board 37→40 rows, chain 88,412→88,414 entries,
+and the filter/count texts derived from them), each still checking
+an exact value; all are listed with reasons in
+`~/workspace/noctua-1.0/presentation/HANDOFF-DRAFT12.md` before
+publishing. Static greps: zero "NOCTUA", zero "30-day" / "30 days",
+zero "512 reads", "88,409" exactly once (the D-118 checkpoint
+figure). Full record:
+`~/workspace/noctua-1.0/presentation/HANDOFF-DRAFT12.md`.
