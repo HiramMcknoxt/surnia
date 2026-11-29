@@ -820,3 +820,65 @@ project, build in flight) and that this form is the Variant A design
 sketch. No field content changed. Published as
 `ui/installer-draft-2026-11-28-3.html` per the never-edit-in-place
 convention; harness 72/72 (one assertion added for the banner note).
+
+## 2026-11-29 — draft 14: QA-COUNCIL-3 fixes (separation of duties enforced)
+
+File: `console-draft-2026-11-29-2.html` (single self-contained HTML
+file; open it in any browser). Draft 13 plus the fixes from the
+QA-COUNCIL-3 adversarial review. Drafts 1–13 are untouched.
+
+**What draft 14 fixes.**
+
+- **Audit Log no longer leaks plates to the administrator.** For the
+  admin scope, audit subjects render as keyed plate references
+  (`pref:…`) — the way the real chain stores them — with a visible
+  note in the admin's audit view. Entries chained during an admin
+  session are covered (render-time redaction); other scopes see the
+  log as before.
+- **Plate-data workers check the role, not just sign-in.** The
+  hot-list approval, hit disposition, Tier 3 request/approval,
+  dispatch, partner-history, and two-key release functions refuse
+  the administrator in the build's refuse-and-chain style: refusal
+  banner/toast plus a chained Access REFUSED, no action taken.
+- **Administrator functions check the session.** Every admin entry
+  and action requires the administrator role; anyone else (including
+  a signed-out visitor) is refused and chained under their *actual*
+  name — actions are no longer recorded under the administrator's
+  name regardless of who acted.
+- **Quick search is no longer an existence oracle.** For the admin
+  scope it refuses before any lookup, with one uniform message
+  whether or not the plate exists, chained.
+- **Persona switches re-authorize the screen.** Signing in re-runs
+  the current view through the view guard, so the Administrator
+  view never stays on screen for a non-admin session. Signed-out
+  visitors are likewise gated out of plate-data views, chained.
+- **Settings that were decorative now work.** Bind address, port,
+  and the checkpoint agency name are read on apply, shown on the
+  Overview server card and the settings summary, and written into
+  the chained entry — joined by new controls for the case-list
+  freshness limit and backup retention days.
+- **Cleanup and key-rotation refusals are chained**, like restore's
+  already were. The patrol-unit form now stores and displays the
+  vehicle and the proposed connection-field values it collects,
+  and the chain entry records what was actually entered.
+- **Honest hot-list labeling.** The per-agency button is a
+  *simulated manual load*: in the real system the ACIC file arrives
+  by email 4 times a day and is loaded by hand — automatic import
+  is not shipped, and the screen now says so.
+- **Honesty fixes.** The People & Access table no longer shows
+  hardware keys as enrolled (they read "not enrolled (spec-only)"),
+  and the admin banner states that an independent penetration
+  test is still owed before any pilot.
+
+**Verification.** Built by anchored replacements
+(`presentation/fix-draft14.py`, every anchor asserted) on a
+pristine draft-13 copy. Click-through harness: **207/207 passed,
+zero page errors** — all 183 draft-13 assertions plus 24 new
+draft-14 assertions reproducing each defect above. Full record:
+`~/workspace/noctua-1.0/presentation/HANDOFF-DRAFT14.md` and the
+QA-COUNCIL-3 commons `99-synthesis/FIX-REPORT.md`.
+
+**Named residue (not built, on the record).** The § 1805 six-month
+report, the Tier 3 emergency path, and suppression creation remain
+unbuilt surfaces; they are named, not claimed, in the draft-14
+coverage checklist.
