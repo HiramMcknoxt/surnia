@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<!-- VESPER · the evening watch -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SURNIA — The City-Owned Alternative to Vendor ALPR · Live Demo Hand-Out</title>
+<meta name="description" content="SURNIA is an open-source license-plate-recognition system a city owns and runs itself. Position, facts, and a click-by-click live demo with answer keys. Demonstration build — simulated data — not deployment-ready.">
+<style>
+  :root{
+    --ink:#17202b; --ink2:#3c4a5a; --muted:#68788c; --line:#d9e0e8;
+    --bg:#f4f6f9; --surface:#ffffff; --surface2:#eef2f6;
+    --blue:#1d4ed8; --blue-dark:#173a7a; --amber:#b45309; --amber-bg:#fdf3e2;
+    --green:#15803d; --green-bg:#e9f7ee; --red:#b91c1c; --red-bg:#fdeeee;
+    --gold:#a16207;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  .wrap{max-width:880px;margin:0 auto;padding:0 18px 56px}
+  header.mast{background:var(--blue-dark);color:#fff;padding:34px 0 26px;margin-bottom:22px}
+  header.mast .wrap{padding-bottom:0}
+  .wordmark{font-size:40px;font-weight:800;letter-spacing:.14em;margin:0}
+  .tagline{font-size:17px;color:#c9d8f5;margin:4px 0 0;max-width:640px}
+  .statusbar{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{display:inline-block;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:#274b8f;color:#dbe7ff;border:1px solid #3d63ad}
+  .chip.warn{background:#7c2d12;color:#ffe4d6;border-color:#a34a28}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:0 0 18px}
+  .card h2{margin:0 0 8px;font-size:22px}
+  .card h3{margin:18px 0 6px;font-size:16.5px}
+  .card h3:first-child{margin-top:0}
+  .card p{margin:6px 0}
+  .small{font-size:13.5px;color:var(--ink2)}
+  .muted{color:var(--muted)}
+  ol.steps{margin:8px 0 4px;padding-left:22px}
+  ol.steps>li{margin:10px 0}
+  ul.tight{margin:6px 0;padding-left:20px}
+  ul.tight li{margin:4px 0}
+  .see{background:var(--green-bg);border:1px solid #bfe6cc;border-left:5px solid var(--green);border-radius:8px;padding:9px 13px;margin:8px 0 2px;font-size:14.5px}
+  .see b{color:var(--green)}
+  .say{background:var(--surface2);border-left:5px solid var(--blue);border-radius:8px;padding:9px 13px;margin:8px 0;font-size:14.5px;font-style:italic}
+  .warnbox{background:var(--amber-bg);border:1px solid #f0dcb4;border-left:5px solid var(--amber);border-radius:8px;padding:9px 13px;margin:8px 0;font-size:14.5px}
+  .order{counter-reset:ord;list-style:none;padding:0;margin:10px 0}
+  .order li{counter-increment:ord;position:relative;padding:10px 12px 10px 52px;border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--surface2)}
+  .order li::before{content:counter(ord);position:absolute;left:12px;top:9px;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .order li b{display:block;font-size:16px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+  .stat{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .stat .v{font-size:21px;font-weight:800}
+  .stat .l{font-size:12.5px;color:var(--ink2)}
+  table.cred{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}
+  table.cred th,table.cred td{border:1px solid var(--line);padding:6px 9px;text-align:left}
+  table.cred th{background:var(--surface2)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.94em}
+  .demobtn{display:inline-block;background:var(--blue);color:#fff;font-weight:700;font-size:17px;padding:13px 22px;border-radius:10px;text-decoration:none;margin:10px 0 4px}
+  .demobtn:hover{background:#1e40af}
+  a{color:var(--blue)}
+  footer{color:var(--muted);font-size:13px;margin-top:26px}
+  .qa p{margin:8px 0}
+  @media print{
+    body{background:#fff} header.mast{background:#fff;color:#000;border-bottom:3px solid #000}
+    .tagline{color:#333} .chip{border-color:#999;background:#eee;color:#000}
+    .demobtn{border:2px solid #000;color:#000;background:#fff}
+    .card{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <p class="wordmark">SURNIA</p>
+    <p class="tagline">Open-source license plate recognition that a city owns and runs itself — its own cameras, its own server, its own data. No private vendor controls a law-enforcement function.</p>
+    <div class="statusbar">
+      <span class="chip warn">DEMONSTRATION — SIMULATED DATA</span>
+      <span class="chip">Development build 1.2.8</span>
+      <span class="chip warn">NOT DEPLOYMENT-READY</span>
+      <span class="chip">Not deployed anywhere</span>
+      <span class="chip">Open source · AGPLv3</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section class="card">
+  <h2>The position</h2>
+  <p>This is not an argument against license plate readers. It is an argument about <b>who holds them</b>. Today in Cabot, a private company performs a law-enforcement function with the city's data under the company's control, and the city owns nothing at the end of the contract. SURNIA is the same tool with the city holding it: every search is tied to a case, historical searches require a judge's authorization and a second supervisor, and every action — including every refusal — is written to a tamper-evident audit log that citizens can oversee.</p>
+  <p><b>The choice, in order:</b></p>
+  <ol class="order">
+    <li><b>The city-controlled plan, with a Citizens Commission</b>
+      Seven citizen volunteers convene the first week of February 2027 and report recommendations by June 2027. Nothing is implemented before December 1, 2027 — and then only if the City Council separately votes for it after a public hearing.</li>
+    <li><b>A total ban</b>
+      If the choice is between a ban and the vendor system, the ban wins. No plate readers at all is an acceptable outcome.</li>
+    <li><b>Never the third-party status quo</b>
+      A private vendor controlling the data, the network, and the rules of a law-enforcement system is the one outcome that is off the table.</li>
+  </ol>
+  <p class="small">One line, if you remember nothing else: <b>not anti-ALPR — opposed to third-party control without oversight.</b></p>
+</section>
+
+<section class="card">
+  <h2>Where Cabot stands today</h2>
+  <p>The current vendor system (Flock), January–June 2026, from the city's own reporting:</p>
+  <div class="stats">
+    <div class="stat"><div class="v">9</div><div class="l">cameras invoiced</div></div>
+    <div class="stat"><div class="v">8,040,000</div><div class="l">plate scans</div></div>
+    <div class="stat"><div class="v">688</div><div class="l">hot-list matches</div></div>
+    <div class="stat"><div class="v">7</div><div class="l">stolen vehicles recovered</div></div>
+    <div class="stat"><div class="v">19</div><div class="l">arrests</div></div>
+    <div class="stat"><div class="v">$27,500</div><div class="l">invoiced in 2026 — <b>invoiced, not paid</b></div></div>
+  </div>
+  <h3>Retention — three different numbers, kept separate on purpose</h3>
+  <ul class="tight">
+    <li><b>30 days</b> — how long the current vendor keeps data in its cloud.</li>
+    <li><b>150 days</b> — the Arkansas state ceiling (Ark. Code §§ 12-12-1801–1808).</li>
+    <li><b>14 days</b> — what Cabot's own proposal would allow. Non-matches purge on that schedule; protected plates (protection orders) are blocked before they are ever stored.</li>
+  </ul>
+  <h3>What switching would cost — a planning estimate, not a quote</h3>
+  <ul class="tight">
+    <li>City-owned SURNIA: <b>Year 1, $21,861–$37,611 · five years, $53,829–$69,579</b>.</li>
+    <li>Staying with the vendor: <b>$137,500 over five more years</b> — and the city still owns nothing.</li>
+    <li>Not yet priced, and said out loud: connectivity, CJIS-compliant hosting, and staff admin time.</li>
+  </ul>
+  <h3>The state hot list (ACIC)</h3>
+  <p>There is no live feed and no real-time query — for anyone. ACIC emails the hot-list file <b>four times a day</b> to agencies whose chief has signed an MOU; it lives on a segregated server. Citizen oversight covers non-CJI material only — keyed plate references, never raw criminal-justice data.</p>
+  <div class="warnbox"><b>Honest status.</b> The code reached convergence as a development build (1.2.8) after multiple adversarial review rounds. Two gates stand before any pilot, and neither can be waived: an <b>independent penetration test</b>, and the <b>city attorney's answers</b> to outstanding legal questions (still pending). Nobody runs this in production yet — that is deliberate.</div>
+</section>
+
+<section class="card">
+  <h2>Try it — the live demo</h2>
+  <p>The operator console below is a working model running on simulated data. It behaves the way the real system is built to behave; nothing on screen is real. Every plate, case, and person in it is fictional.</p>
+  <a class="demobtn" href="https://hirammcknoxt.github.io/surnia/ui/console-draft-2026-11-28-1.html">Open the SURNIA console demo →</a>
+  <ul class="tight">
+    <li>You start signed in as <b>Sgt. D. Keller</b>, a supervisor (watch the pill at the top right).</li>
+    <li>The audit chain starts at <b>88,414 entries</b>. Everything you click adds to it — including the things the system refuses to do.</li>
+    <li>Reload the page right before you show it to anyone; the demo clock starts at page load.</li>
+    <li>The two guides below take about five minutes together. Each step ends with an <b>answer key</b> — what you should see if it worked.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Guide A — Fixed cameras</h2>
+
+  <h3>A1 · Work a stolen-vehicle hit</h3>
+  <ol class="steps">
+    <li>The console opens on the <b>Hits Queue</b>: five unverified hits waiting. Open the first card, <b>KXR 482</b> — <span class="mono">STOLEN VEHICLE · Case CAB-2026-1184 · CAM-04, Hwy 321 N @ Main St · 98.2% confidence</span>. The card shows the camera's read beside the hot-list record so you compare both before acting.</li>
+    <li>Choose <b>Dispatch</b>. Try the Confirm button — it is disabled. Tick the verification box first, and only then does Confirm light up.</li>
+    <li>Confirm the dispatch.</li>
+  </ol>
+  <div class="see"><b>You should see:</b> the hit leaves the queue and the Unverified count drops <b>5 → 4</b>. Open the <b>Audit Log</b> — the dispatch is the newest entry in the chain. A wrong plate is handled in the same dialog (<b>Misread</b> or <b>Hold</b>), and those are chained too.</div>
+
+  <h3>A2 · Search — and watch it refuse</h3>
+  <ol class="steps">
+    <li>Go to <b>Search → Quick · Contemporaneous</b>. Full plate: <span class="mono">MLN 057</span>. Case number: <span class="mono">CAB-2026-1184</span>. Run the search.</li>
+    <li>Run it again with a plate that was never read: <span class="mono">ZZZ 999</span>.</li>
+    <li>Run it a third time with the case number box <b>empty</b>.</li>
+  </ol>
+  <div class="see"><b>You should see:</b> first, exactly <b>1 read</b> for MLN 057 — <span class="mono">CAM-02 · W Main St @ 2nd St · 22:18 CT</span> — with an audit number attached. Second, an honest zero: <i>"No reads for ZZZ 999 in the last 24 hours"</i> — and a note that the search itself was logged anyway. Third, a refusal: <i>"A case number is required for every search."</i> No case, no search — and the attempt is on the record.</div>
+  <div class="say">"Quick search only reaches the last 24 hours. Anything older is Tier 3 — and Tier 3 has a judge in it."</div>
+
+  <h3>A3 · Approve a hot-list entry</h3>
+  <ol class="steps">
+    <li>Go to <b>Hotlist Approvals</b>. The top submission is <b>VHN 338</b> — stolen vehicle, submitted by Ofc. Ruiz, <span class="mono">Case CAB-2026-1187</span>, 2021 Jeep Grand Cherokee, black.</li>
+    <li>Click <b>Approve</b>.</li>
+  </ol>
+  <div class="see"><b>You should see:</b> <i>"Hotlist entry VHN 338 approved and now active"</i> — and the entry moves to the <b>Decided</b> list carrying your name and an audit number. Nothing goes on the hot list without a case number and a named human approving it.</div>
+
+  <h3>A4 · Tier 3 — read the record before you touch it</h3>
+  <ol class="steps">
+    <li>Go to <b>Search → Tier 3 · Historical</b>. Look at <b>Pending approvals</b>: one request is already waiting, from Det. M. Alvarez, <span class="mono">Case CAB-2026-1163 · Warrant 2026-CR-4390</span>. Notice what is <i>not</i> shown — the plate. Pending requests carry a keyed reference (<span class="mono">href:9f2c…a41d</span>), never the plate itself.</li>
+    <li>Look at <b>Recently decided</b>: <span class="mono">Case CAB-2026-1140</span> was approved and executed by Lt. A. Osei under Court order <span class="mono">2026-CV-118</span> and returned 6 reads. <span class="mono">Case CAB-2026-1131</span> was <b>denied</b> by Sgt. D. Keller because the instrument did not cover the requested window.</li>
+  </ol>
+  <div class="see"><b>You should see:</b> approvals and denials side by side, each with a name, an instrument, and a reason. Denials are not failures of the demo — they are the system working. Guide B runs a Tier 3 request end to end.</div>
+
+  <h3>A5 · The two-key release — the showpiece</h3>
+  <p>Go to <b>Suppressions &amp; Holds</b>. Evidence hold <b>EH-2026-031</b> (<span class="mono">Case CAB-2026-1184</span> · Hwy 321 corridor · Nov 24–26 · placed by Det. M. Alvarez) is waiting for release. Releasing a hold takes <b>two keys — two different operators, in sequence</b> — and this one is sitting behind a checkpoint fence, so you will hit every lock the system has. The page carries its own gold <b>answer-key card</b> that ticks off each step as you do it; the demo sign-ins it refers to are:</p>
+  <table class="cred">
+    <tr><th>Operator</th><th>Role</th><th>Password (demo)</th><th>Authenticator code (demo)</th></tr>
+    <tr><td>Sgt. D. Keller</td><td>Supervisor</td><td class="mono">keller0417</td><td class="mono">417417</td></tr>
+    <tr><td>Lt. A. Osei</td><td>Supervisor</td><td class="mono">osei1180</td><td class="mono">118118</td></tr>
+    <tr><td>Det. M. Alvarez</td><td>Detective</td><td class="mono">alvarez0926</td><td class="mono">926926</td></tr>
+  </table>
+  <ol class="steps">
+    <li>Start the release on EH-2026-031. Sign <b>Key 1 as Keller</b>, then try to sign <b>Key 2 as Keller again</b>.</li>
+    <li>Sign Key 2 as <b>Osei</b> and attempt the release.</li>
+    <li>Open the fence (checkpoint divergence <b>D-118</b>). Try <b>Escalate</b>. Then try accepting the divergence <b>as Keller</b>, and <b>as Alvarez</b>.</li>
+    <li>Accept the divergence <b>as Osei</b>, then complete the release.</li>
+  </ol>
+  <div class="see"><b>You should see:</b> step 1 refused — the same person cannot turn both keys, and the refusal is chained. Step 2 <b>blocked</b>: while the fence stands, trust-dependent actions stop, even with both keys turned. Step 3: escalation keeps the fence standing; Keller cannot accept his own divergence; Alvarez, a detective, cannot accept at all. Step 4: Osei's acceptance clears the fence, the release completes, and every one of those attempts — the refusals included — is sitting in the Audit Log with a name on it.</div>
+  <div class="say">"The system does not trust any one person — including the person it is currently signed in as. That is not a bug in the demo. That is the product."</div>
+</section>
+
+<section class="card">
+  <h2>Guide B — The patrol car (mobile ALPR)</h2>
+  <p class="small">Why this scenario exists: preserving police-car-mounted plate readers was the stated reason for the vote against Ordinance 33. This shows the car <i>inside</i> the same system, under the same rules — not as an exception to them.</p>
+
+  <h3>B1 · The cars are on the board</h3>
+  <ol class="steps">
+    <li>Go to <b>Agencies → Camera board</b>. Find <b>MOB-UNIT-12</b> (4 cameras) and <b>MOB-UNIT-07</b> (2 cameras), badged <b>Mobile</b>, next to Cabot's fixed cameras — plus one Sheriff's unit, <b>MOB-SUNIT-3</b>.</li>
+    <li>Filter the board to <b>Cabot PD</b>.</li>
+  </ol>
+  <div class="see"><b>You should see:</b> <b>11 rows</b> — 9 fixed cameras + 2 mobile units. The county roll-up keeps counting mobile units <i>separately</i> from the 27 fixed cameras. A patrol car is inventoried as one unit with its cameras counted — not as silent extra cameras.</div>
+
+  <h3>B2 · A mobile hit lands like any hit</h3>
+  <ol class="steps">
+    <li>Go to the <b>Hits Queue</b> and open the <b>PLT 731</b> hit. Its face reads <b>"Mobile read · Unit 12"</b> with the patrol location <b>S Pine St @ E Main St — patrol, moving</b>, and the record source is prefixed <b>Sample:</b> like every fictional case in this demo.</li>
+    <li>Verify and dispatch it exactly as you did in A1.</li>
+  </ol>
+  <div class="see"><b>You should see:</b> the same screens, the same verify-before-confirm lock, the same chained dispatch. The officer got this alert in the car, in real time, off the hot list the car synced from the city server — that is Tier 1, the same no-prior-authorization alert a pole camera raises.</div>
+
+  <h3>B3 · Follow the audit trail</h3>
+  <ol class="steps">
+    <li>Open the <b>Audit Log</b> and find this hit's pre-seeded entries: <b>#88413</b> (the unit's hot-list sync) and <b>#88414</b> (the hit being raised).</li>
+  </ol>
+  <div class="see"><b>You should see:</b> both entries tagged <b>MOBILE</b> on their face — sync, read, alert, and your dispatch, all in the same tamper-evident chain as every fixed camera. Nothing about the car takes it out of the audit.</div>
+
+  <h3>B4 · Try to search its history — get refused, then get in properly</h3>
+  <ol class="steps">
+    <li>Go to <b>Search → Tier 3 · Historical</b>. Plate: <span class="mono">PLT 731</span>. Case: <span class="mono">CAB-2026-1184</span>. Fill in the instrument number (<span class="mono">2026-CR-4417</span>), a justification, and tick the attestation — but leave <b>Judicial instrument</b> set to <i>Select…</i> and submit.</li>
+    <li>Now select <b>Search warrant</b> and submit again.</li>
+    <li>Your request is pending. Click <b>Approve &amp; execute</b> on it while still signed in as Keller.</li>
+    <li>Use <b>Switch</b> (top right) and sign in as <b>Lt. A. Osei</b> — password <span class="mono">osei1180</span>, code <span class="mono">118118</span> — then approve the same request.</li>
+  </ol>
+  <div class="see"><b>You should see:</b> step 1 <b>refused</b> — <i>"Tier 3 refused — no judicial instrument selected. No data returned"</i> — and the refusal chained. Step 2: the request pends (<b>2 awaiting</b>), with the plate shown only as a keyed reference. Step 3 <b>refused</b>: the second supervisor cannot be the requester — also chained. Step 4: <b>Approved &amp; executed</b>, returning exactly <b>2 historical reads</b>, both tagged MOBILE — <span class="mono">22:52 CT · S Pine St @ E Main St</span> and <span class="mono">21:37 CT · Hwy 5 @ Elm St</span>.</div>
+  <div class="say">"The system never asked how this plate was collected. A judge's authorization and a second supervisor gate its history exactly as they gate a fixed camera's. Mobility is not a loophole — in either direction."</div>
+
+  <h3>If they ask about the cars</h3>
+  <ul class="tight">
+    <li><b>"What does a car cost?"</b> Planning estimates, not quotes: about <b>$2,800–$4,800 per car</b> on the open route (city-owned commodity cameras, open-source recognition, the server Cabot already has); about $12,000–$18,000 turnkey; $20,000–$29,000 for a full four-camera turnkey car — plus a $40–$50/month data line per car. One turnkey car can cost a year of the whole fixed network's invoiced service.</li>
+    <li><b>"Can't the vendor just put its system in the cars?"</b> Most turnkey mobile systems run on the vendor's cloud by default — which makes them third-party systems no matter whose car carries them. The current vendor sells no patrol-car kit we could verify at all.</li>
+    <li><b>"Where does the car's data go?"</b> To the city server, as plate-read events only — no video. Off the fiber, the car uses LTE through an encrypted tunnel; during an outage it stores and forwards. The car is a buffer, never a second database.</li>
+    <li><b>"Does the ordinance allow this?"</b> Nothing in the successor draft or the referred wording prohibits a city-controlled mobile system — the definitions turn on who owns the data and who sets the rules, not on where the camera is bolted. Express preservation language for city-owned mobile ALPR has been drafted. It is drafted, not adopted — say so.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>For the county</h2>
+  <p>For Lonoke County (Sheriff-elect Behnke's office), a six-site county-owned build runs about <b>$19,600 in Year 1</b> and <b>$39,000 over five years</b> — against <b>$120,000 over five years <i>if</i> the county's $24,000 vendor figure is annual</b>. That term is <b>unverified</b>; it settles only from the county's own vendor documents. Say the "if" out loud, every time.</p>
+</section>
+
+<section class="card qa">
+  <h2>If they ask</h2>
+  <p><b>"Is this running anywhere?"</b> No. It is a converged development build. Nobody runs it in production yet — the pen test comes first.</p>
+  <p><b>"Has it been security-tested?"</b> Through multiple adversarial review rounds internally. The independent penetration test is still owed and is a hard gate — no pilot before it.</p>
+  <p><b>"Can police search anyone's history freely?"</b> No. Historical searches require a judicial instrument, a case number, and a second supervisor — and every attempt, approved or not, is audit-logged. You watched it refuse three different ways in the guides above.</p>
+  <p><b>"Who owns the data?"</b> The city. The cameras, the server, and the data — no vendor holds them, sells them, or sets the rules for them.</p>
+  <p><b>"Isn't this mass surveillance?"</b> It reads plates and compares them to a hot list. Non-matches purge in 14 days under the Cabot proposal, and protection-order plates are blocked before they are ever stored.</p>
+  <p><b>"When could Cabot actually run this?"</b> Only after the pen test and the city attorney's answers — and under the plan, not before December 1, 2027, and only on a separate Council vote after a public hearing.</p>
+  <p><b>"Didn't somebody poll this?"</b> No scientific poll of Cabot exists. Do not cite the agenda poll or Facebook reaction as polling.</p>
+</section>
+
+<footer>
+  <p><b>SURNIA</b> is open source under the AGPLv3 — code at <a href="https://github.com/HiramMcknoxt/surnia">github.com/HiramMcknoxt/surnia</a>. The SURNIA name and owl mark are not licensed. This hand-out and the demo it points to are a <b>demonstration build with simulated data — not deployment-ready, not deployed, and not connected to any camera or live data</b>. All plates, cases, and people in the demo are fictional.</p>
+  <p>Hand-out prepared November 29, 2026. Every step and answer key above was executed against the demo build it describes before this page was published.</p>
+</footer>
+
+</div>
+</body>
+</html>
