@@ -933,3 +933,71 @@ and the QA-COUNCIL-3 commons `99-synthesis/ADJUDICATION.md`.
 **Still owed:** the council re-run for the four access-blocked seats
 (Gemini, Merlin, DeepSeek, Claude seat 1) plus the People / Cases /
 Backups coverage pass, once the URL is stable.
+
+## Draft 16 — 2026-11-29 (QA-COUNCIL-3 round-3 adjudication)
+
+The external council re-ran against draft 15 from the
+thestoicopposition.com mirror (Claude via Duet was the only seat that
+could operate the live demo) and returned NOT CONVERGED: the four
+draft-14 blockers all pass, but two new blockers, eleven should-fix
+and eighteen watch items. Internal QA reproduced 26 of 27 probes
+against the local draft-15 build before fixing (the 27th was a probe
+error; the defect was real and is fixed). Drafts 1–15 are untouched.
+
+- **Health lied about key ceremonies (blocker B1).** The anchor fence
+  fences the data surface and the releases in the real Janus design;
+  key ceremonies are recovery actions and stay available — but Health
+  claimed "Fenced · No ceremony open" while ceremonies ran, and never
+  updated the last-rotation date. Health now tracks ceremony state
+  live: an open ceremony is named with its starter, completion is
+  recorded, and rotation moves the recorded date.
+- **Any listen address was accepted (blocker B2).** Settings took
+  0.0.0.0 silently. The demo now accepts only the loopback or the
+  office network (10.10.1.x — the reference network in docs/NETWORK.md
+  and the code default in janus.py); anything else is refused and
+  chained, as is an empty court-paper set (S7) and a 0-day retention
+  (W1).
+- **A recorded audit head could change (S2).** Two mechanisms rewrote
+  history: the newest-head refresh touched spans inside recorded
+  rows, and the admin redaction pass restored a stale cell snapshot
+  taken before the checkpoint stamp. Both are fixed; a row's recorded
+  head is immutable, verified by harness.
+- **One camera inventory (S3).** The Administrator camera list now
+  mirrors the county board exactly (27 fixed + 3 mobile, same IDs,
+  locations and states), and Overview/Health count the same 27 fixed
+  cameras (was "9 of 9" in admin, "14" elsewhere).
+- **Settings take effect everywhere (S4, S5).** Applied retention
+  updates Health and the live feed; the restore box names the backup
+  actually taken, and restores it by that name.
+- **Case and partner guards (S6, W8, W9, W10, W11).** Duplicate case
+  numbers and cross-agency prefixes are refused and chained; a case
+  with a live hit in the queue cannot be closed; the case list covers
+  every case the queue names (the Sheriff's felony-warrant case now
+  carries its own LCSO prefix); a suspended partner's hot list cannot
+  be loaded.
+- **Small truths (S1, S8, S9, S10, W2–W7, W12–W17).** A completed
+  ceremony closes and cannot be re-confirmed; the expired-entry sweep
+  is idempotent; literal \u escape text no longer renders; the
+  administrator has a People row and an Administrator role exists;
+  Verify-chain writes a chain entry and stamps Health; disabled
+  cameras stop claiming a live link; unlock/key actions visibly stamp
+  the person row; confirmation checkboxes clear after use; audit
+  timestamps never go backwards; five failed sign-ins lock the
+  account until an administrator unlocks it; a stale refusal banner
+  clears on a clean entry; the second-person confirm is labeled as a
+  simulated in-person confirm; sign-out is disabled while signed out
+  and refusals name the switch-user path in.
+
+**Verification:** 273/273 headless assertions, zero page errors (229
+prior — four amended where the assertion itself encoded a defect:
+the C1 bind address, the Ward camera count, the people count, the
+"14 fixed cameras" text — plus 44 new draft-16 assertions);
+council-order repro 20/20; the draft-15 defect probes reproduce 0/27
+against this build. Full record:
+`presentation/HANDOFF-DRAFT16.md` and the QA-COUNCIL-3 commons
+`99-synthesis/ADJUDICATION-DRAFT16.md`.
+
+**Still owed:** an external council confirmation pass on draft 16
+(Claude via Duet at minimum; Gemini/DeepSeek remain seat-limited),
+and Enforce HTTPS on this repo's Pages settings (not reachable via
+the push-files route).
