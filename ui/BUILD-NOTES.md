@@ -882,3 +882,54 @@ QA-COUNCIL-3 commons `99-synthesis/FIX-REPORT.md`.
 report, the Tier 3 emergency path, and suppression creation remain
 unbuilt surfaces; they are named, not claimed, in the draft-14
 coverage checklist.
+
+## Draft 15 — 2026-11-29 (QA-COUNCIL-3 external-council adjudication)
+
+The external AI council (seats in Corey's Gaius Chrome) reviewed draft
+14 and returned NOT CONVERGED. Internal QA reproduced every finding
+against the local build in the council's own drive order
+(`presentation/audit/repro-council3.mjs`) and fixed the real defects
+here. Drafts 1–14 are untouched.
+
+- **Five admin panels could never render (blocker).** The first card
+  in the Cameras panel was never closed (38 open / 37 close divs), so
+  People & access, Cases & partners, Hot list, Settings, and Backups
+  were nested inside the hidden Cameras panel. Their controls ran but
+  nothing could be seen — the root cause of both the "blank Settings
+  panel" blocker and the "nothing visibly takes effect" usability
+  failure. The missing close is added; the harness now asserts
+  rendered height for every panel, not just the active class.
+- **Sign-out left plate data on screen (blocker).** Signing out with
+  the Audit Log open kept full plates visible, and the Administrator
+  view stayed open signed-out. Sign-out now moves the console to
+  System Health, audit-log subjects are masked while signed out (with
+  a plain note saying so), and the Audit Log is a gated view for
+  signed-out visitors, refusal chained like the other plate views.
+- **The audit-key lock is now a two-person demo a presenter can
+  finish.** Plain-language label ("Lock the audit key to this server
+  (takes two people)"), an on-screen second-person confirm step, and
+  a same-person attempt that is refused and chained — the real rule,
+  drivable by one presenter.
+- **Refuted on the local build, for the record:** the CAM-02 disable
+  toggle and the hot-list manual-load timestamp both work (state,
+  button, timestamp, chain entry) — their invisibility in the council
+  pass was the panel defect above; and the sign-in roster does list
+  P. Sandoval (the seat's text fetch could not render the JS-built
+  roster). Live bytes during the council run were md5-identical to
+  the local draft-14 build, so these were code defects, not stale
+  serving — the one serving wart is that the repo's custom-domain
+  redirect still lands on http (Enforce HTTPS off).
+
+**Verification.** Built by anchored replacements
+(`presentation/fix-draft15.py`, 10 fixes, every anchor asserted) on a
+pristine draft-14 copy. Click-through harness: **229/229 passed, zero
+page errors** — all 207 draft-14 assertions plus 22 new draft-15
+assertions, including rendered-height checks for all seven admin
+panels and the council's exact sign-out / revisit sequences (the
+standalone council-order reproduction harness passes 20/20).
+Full record: `~/workspace/noctua-1.0/presentation/HANDOFF-DRAFT15.md`
+and the QA-COUNCIL-3 commons `99-synthesis/ADJUDICATION.md`.
+
+**Still owed:** the council re-run for the four access-blocked seats
+(Gemini, Merlin, DeepSeek, Claude seat 1) plus the People / Cases /
+Backups coverage pass, once the URL is stable.
