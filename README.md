@@ -2,6 +2,8 @@
 
 **Status: design and reference implementation. Nothing in this repository is deployed, and nothing here authorizes capturing a single plate.**
 
+**Scope — "the Council" means the governing body.** SURNIA is written as a model for any law-enforcement agency, not for one city. Where this repository says "the City Council" or "the Council," read *the governing body with authority over the deploying agency* — a city council for a municipal police department, a quorum court for a county sheriff's office, or the equivalent body for any other agency. Cabot, Arkansas is the case this draft was written against, not a limit on who can adopt it.
+
 **Name (Nov 27, 2026):** this system was renamed **SURNIA** — for the northern hawk-owl, *Surnia ulula* — on Nov 27, 2026. It was developed and reviewed under the name NOCTUA; the review-round records, version folders, and UI drafts 1–6 in this repository keep that name, as the record of what they were.
 
 > ## ⚠️ DEVELOPMENT BUILDS — NOT DEPLOYMENT-READY
@@ -20,9 +22,7 @@
 > Convergence is a code-review outcome only — it certifies nothing about
 > deployment readiness and lifts none of the gates below. Independently
 > of code state: **no camera goes live until a non-waivable, independent
-> penetration test of the deployed pilot has been completed**, the City
-> Council has adopted the written policy, ACIC's terms are in place, and the
-> Council separately authorizes a pilot after a public hearing. See
+> penetration test of the deployed pilot has been completed**, the governing body has adopted the written policy, ACIC's terms are in place, and the governing body separately authorizes a pilot after a public hearing. See
 > [RELEASES.md](RELEASES.md) for the per-version record.
 
 **Round 10 update (Nov 26, 2026):** Round 10 — the final code gate for
@@ -40,12 +40,12 @@ Round 10 record is in [`council10/`](council10/). Convergence is not a
 deployment approval: the builds here remain **DEVELOPMENT BUILDS — NOT
 DEPLOYMENT-READY**, and the deployment gates (the non-waivable
 independent penetration test of the deployed pilot, the city attorney's
-answers, and the policy / Commission / Council authorization gates) all
+answers, and the policy / Commission / governing-body authorization gates) all
 stand.
 
 Cabot, Arkansas (pop. ~26k) currently leases 9 Flock ALPR cameras (8 Falcon + 1 Flex; $27,500 invoiced in 2026 — invoiced, not shown paid — on staggered 24-month tranches; the hardware remains Flock's). The department's own reported figures for Jan. 1 – Jun. 30, 2026: 8,040,000 plates scanned, 688 hot-list matches (8.56 per 100,000 reads), 7 stolen vehicles recovered, 19 arrests.
 
-This repository is the working design for a possible city-owned alternative: commodity LPR cameras, open-source detection/OCR, all data on a city server, designed in the open by a Citizens Commission, and implemented only if the City Council separately authorizes it after a public hearing. SURNIA is named for the northern hawk-owl (*Surnia ulula*) — the owl that watches in the open; the formal documents keep their plain titles.
+This repository is the working design for a possible city-owned alternative: commodity LPR cameras, open-source detection/OCR, all data on a city server, designed in the open by a Citizens Commission, and implemented only if the governing body separately authorizes it after a public hearing. SURNIA is named for the northern hawk-owl (*Surnia ulula*) — the owl that watches in the open; the formal documents keep their plain titles.
 
 ## NOCTUA 1.0 (Nov 24, 2026)
 
@@ -81,9 +81,9 @@ its output never a daemon input).
 
 Nothing in this design goes live until, in order:
 
-1. The City Council adopts a written ALPR policy (Ark. Code § 12-12-1805(a)(3)) — a draft is in `spec/written-policy-draft.md`.
+1. The governing body adopts a written ALPR policy (in Arkansas, Ark. Code § 12-12-1805(a)(3)) — a draft is in `spec/written-policy-draft.md`.
 2. ACIC answers, in writing, how hot-list access works for a city-operated system — Path A (matching stays on the dispatch/ACIC side), Path B (the city server is a CJIS system, priced before any build), or Path C (approved vendors only; the pilot stops). *(Update, Nov 25, 2026: ACIC answered — a no-vendor, city-operated system can receive the hot-list file under an MOU; the file is delivered by ACIC email four times daily and there is no real-time interface. The answers rest on ACIC policy, not statute; the legal questions remain with the City Attorney.)*
-3. The Citizens Commission (7 volunteers) reports, and the Council votes to authorize a limited pilot after a public hearing, with an automatic sunset.
+3. The Citizens Commission (7 volunteers) reports, and the governing body votes to authorize a limited pilot after a public hearing, with an automatic sunset.
 
 The design is built on **labeled assumptions**: Path A is the planning assumption; the historical-search authorization is a configurable gate pending the City Attorney's opinion. An answer that changes a path changes settings and prices, not the architecture.
 
@@ -91,7 +91,8 @@ The design is built on **labeled assumptions**: Path A is the planning assumptio
 
 | Path | Contents |
 |---|---|
-| `index.html` | Public transparency dashboard (simulation, locked to Cabot's real match frequency) |
+| `index.html` | Front door — routes to the demo handout (`ui/demo-handout.html`) |
+| `sim/index.html` | Pilot simulation — the Nov 23, 2026 pilot spec as a working model, locked to Cabot's real match frequency; synthetic data |
 | `cpd-console.html` | Demonstration operations console — simulates its backend; the production console is this interface wired to the Janus API |
 | `spec/` | Pilot spec v1, pilot spec v2 (current), and the draft written policy |
 | `deploy/` | The deploy package: Janus (the front-door service), Sentinel (the witnessed audit chain), retention job, Frigate configuration, runbook |
