@@ -77,6 +77,46 @@ certificates and revoke certification for abuse, and **ARGUS v0.2**
 (`argus/`), a read-only advisory LLM monitor design (no system credentials,
 its output never a daemon input).
 
+## Field test — December 2, 2026
+
+The mobile app left the emulator on December 2, 2026. The instrumented
+OCR test build (v1.11-pipeline) ran a 52-second session on a Samsung
+Galaxy A16 — daylight, close range — against a voluntary two-plate demo
+hot list: the builder's own vehicles. Its frame-level log is the
+evidence for everything in the first list below. The patrol build of
+SURNIA Mobile ran the same afternoon and, by the operator's direct
+report, alerted almost immediately in both landscape and portrait; the
+patrol build's reads stay in its encrypted on-device store and are not
+exported, so that part rests on the operator's report, not a log.
+
+**What the data proves:**
+
+- 85 plate reads in the session, every one of them from the on-device
+  ML Kit recognizer. The alert rule (two exact reads within five
+  seconds) closed its pair 0.76 s after the first exact read of one
+  hot-list plate (22 exact reads) and 0.28 s after the first exact
+  read of the other (15 exact reads).
+- Zero false exact matches in the session's 85 reads — and none across
+  roughly 200 candidate frames logged on December 1–2. Look-alike
+  reads (one character off, or truncated) were displayed and never
+  alerted.
+- That morning, on the previous pipeline, the same phone produced the
+  two exact reads of one plate 24.2 s apart — a miss under the alert
+  rule. The ML-Kit-first pipeline removed that miss pattern.
+
+**What it does not prove:** drive-by speed, night or infrared
+lighting, longer distances, rain or glare, oblique angles, battery
+and thermal behavior over a long patrol, and anything on iOS. None of
+those has been tested yet.
+
+**Stated plainly:** the second OCR engine (Tesseract) contributed zero
+exact reads across December 1–2 — the ML Kit recognizer carries the
+pipeline, and no dual-engine claim is made. The test build's
+session-video recorder currently produces empty files; the session's
+visual evidence is its logged reads and still frames. And the gates
+below are unchanged and unwaived: this was the builder testing his own
+vehicles, not a pilot, and nothing here is deployed.
+
 ## The gates come first
 
 Nothing in this design goes live until, in order:

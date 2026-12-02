@@ -122,6 +122,8 @@
   <h3>The state hot list (ACIC)</h3>
   <p>There is no live feed and no real-time query — for anyone. ACIC emails the hot-list file <b>four times a day</b> to agencies whose chief has signed an MOU; it lives on a segregated server. Citizen oversight covers non-CJI material only — keyed plate references, never raw criminal-justice data.</p>
   <div class="warnbox"><b>Honest status.</b> The code reached convergence as a development build (1.2.8) after multiple adversarial review rounds. Two gates stand before any pilot, and neither can be waived: an <b>independent penetration test</b>, and the <b>city attorney's answers</b> to outstanding legal questions (still pending). Nobody runs this in production yet — that is deliberate.</div>
+  <h3>Field test — December 2, 2026</h3>
+  <p>The mobile app has now run on a real phone. In an instrumented test session on a Samsung Galaxy A16 — daylight, close range, a voluntary two-plate demo list (the builder's own vehicles) — the engine logged <b>85 reads</b>: one hot-list plate read exactly <b>22 times</b>, the other <b>15 times</b>; the alert rule (two exact reads within five seconds) was satisfied <b>0.76 s</b> and <b>0.28 s</b> after each plate's first exact read; and there were <b>zero false exact matches</b> — none across roughly 200 candidate frames logged December 1–2. Look-alike reads were displayed and never alerted. That morning, on the previous pipeline, the same phone had produced one plate's two exact reads 24.2 seconds apart — a miss; the current pipeline removed that pattern. The patrol build, run the same afternoon, alerted almost immediately in landscape and portrait — that part is the operator's direct report, not a log: the patrol build's reads stay in the phone's encrypted store and are not exported. <b>Not yet tested:</b> drive-by speed, night or infrared light, longer distances, rain or glare, oblique angles, battery and heat over a long patrol, and iOS. Two more honest limits: the second OCR engine contributed no exact reads in testing — the on-device recognizer carries the pipeline — and the test build's session video currently records empty files, so the evidence is the logged reads and the still frames.</p>
 </section>
 
 <section class="card">
@@ -238,7 +240,7 @@
 
 <section class="card qa">
   <h2>If they ask</h2>
-  <p><b>"Is this running anywhere?"</b> No. It is a converged development build. Nobody runs it in production yet — the pen test comes first.</p>
+  <p><b>"Is this running anywhere?"</b> No. It is a converged development build — field-tested on the builder's own vehicles on December 2, 2026, and deployed nowhere. Nobody runs it in production yet — the pen test comes first.</p>
   <p><b>"Has it been security-tested?"</b> Through multiple adversarial review rounds internally. The independent penetration test is still owed and is a hard gate — no pilot before it.</p>
   <p><b>"Can police search anyone's history freely?"</b> No. Historical searches require a judicial instrument, a case number, and a second supervisor — and every attempt, approved or not, is audit-logged. You watched it refuse three different ways in the guides above.</p>
   <p><b>"Who owns the data?"</b> The city. The cameras, the server, and the data — no vendor holds them, sells them, or sets the rules for them.</p>
@@ -249,7 +251,7 @@
 
 <footer>
   <p><b>SURNIA</b> is open source under the AGPLv3 — code at <a href="https://github.com/HiramMcknoxt/surnia">github.com/HiramMcknoxt/surnia</a>. The SURNIA name and owl mark are not licensed. This hand-out and the demo it points to are a <b>demonstration build with simulated data — not deployment-ready, not deployed, and not connected to any camera or live data</b>. All plates, cases, and people in the demo are fictional.</p>
-  <p>Hand-out prepared November 29, 2026. Every step and answer key above was executed against the demo build it describes before this page was published.</p>
+  <p>Hand-out prepared November 29, 2026; updated December 2, 2026 with the first field-test results. Every step and answer key above was executed against the demo build it describes before this page was published.</p>
 </footer>
 
 </div>
