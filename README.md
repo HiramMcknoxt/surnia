@@ -6,6 +6,21 @@
 
 **Name (Nov 27, 2026):** this system was renamed **SURNIA** — for the northern hawk-owl, *Surnia ulula* — on Nov 27, 2026. It was developed and reviewed under the name NOCTUA; the review-round records, version folders, and UI drafts 1–6 in this repository keep that name, as the record of what they were.
 
+## Get the apps
+
+**Web apps — any modern phone browser, Android or iPhone, nothing to
+install.** On iPhone, open a link in Safari and use Share → Add to
+Home Screen to run it like an app:
+
+- **SURNIA Mobile (web)** — https://surnia-field-kit.pages.dev/mobile/
+- **SURNIA Kincade Demo (web)** — https://surnia-field-kit.pages.dev/kincade/
+- **SURNIA OCR Tester (web)** — https://surnia-field-kit.pages.dev/ocr-tester/
+- **Public tester page** — https://thestoicopposition.com/surnia.html
+
+**Android apps (APK)** ship through this repository's
+[Releases page](https://github.com/HiramMcknoxt/surnia/releases).
+The apps contain **no hot list** — every operator loads their own.
+
 > ## ⚠️ DEVELOPMENT BUILDS — NOT DEPLOYMENT-READY
 >
 > Every version in this repository — including the newest, **1.2.8** — is a
