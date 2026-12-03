@@ -164,6 +164,35 @@ visual evidence is its logged reads and still frames. And the gates
 below are unchanged and unwaived: this was the builder testing his own
 vehicles, not a pilot, and nothing here is deployed.
 
+## Build update — December 3, 2026
+
+- **Hit-link build.** The scanner (`surnia-mobile-hitlink.apk`) now
+  pushes a Decider-confirmed hit over a local Bluetooth link to the
+  Janus console: plate, timestamp, unit id, the captured still AND the
+  zoomed plate crop, and the vehicle description on file. A hit counts
+  as sent only on the console's receipt; otherwise it waits in an
+  AWAITING LINK state with the reason shown — nothing is silently
+  dropped. The console (Janus v1.5.0-link) sounds its own alert,
+  raises the pulsing red 1 HIT state, and auto-opens the verification
+  window (still + crop + plate + description; Confirm/Dismiss written
+  to the audit chain). The tablet+scanner build is v1.4.0. The
+  two-car demo hotlist ships loaded, survives restart, and the app
+  states its loaded count at startup. The scanner's manifest carries
+  no INTERNET permission — the link is local by design. Bench state:
+  APK verification passed and the protocol test suite is green
+  (74 JUnit tests, 13 of them new hit-link tests; console bench
+  harness 25/25 with image hashes matching in and out). The on-device
+  Bluetooth pairing run is still owed and is not claimed here.
+- **Storage position, final:** capability yes, recommended no.
+  Store-all is a per-device option a deployment may choose; the
+  shipped default and the stated recommendation remain hotlist-only.
+- **ARGUS is live in the lab** on the project's own hardware (a 2016
+  GTX 1050 Ti) — read-only, no Janus credential. Access is gated at
+  https://argus-access.autviam.net (request form + owner approval);
+  the public demo is the simulation-only Colab copy. The ARGUS v1
+  convergence council has not finished; no hard launch before it
+  converges. Council status: `argus/COUNCIL-STATUS.md`.
+
 ## The gates come first
 
 Nothing in this design goes live until, in order:

@@ -31,6 +31,22 @@ conclusion.*
   and this file will point at it. Until then, any claim about what
   "the ARGUS council concluded" is premature: it has not concluded
   anything yet.
+- **Update, December 3, 2026:** Round 2 collection is complete —
+  6 of 6 verdicts filed — and the council did NOT converge: four
+  named divergences remain open, and one seat's blocking readiness
+  finding stands (no measured model — 0.5B, 3B, or 7B — yet clears
+  the council's full recall/precision bar). Round 3 was ordered by
+  the founder on December 3, 2026 and is running across twelve
+  lanes (the returning six plus six expansion seats), carrying the
+  open divergences and a new founder question: whether a future
+  version may apply patches through a human approval gate with
+  two-factor authentication (draft → deterministic checks →
+  shadow/dry-run → named human approves the exact patch hash →
+  a separate scoped executor applies → verify → rollback). The
+  v0.2 constraints are unchanged in the meantime: read-only
+  advisory, no Janus credential, install help in v1 is a
+  human-authored runbook walkthrough, and no hard launch before
+  convergence.
 
 ## The earlier round
 
