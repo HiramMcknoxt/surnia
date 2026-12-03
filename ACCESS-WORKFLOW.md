@@ -24,6 +24,12 @@ these returns a 302 redirect to the Access login — verified by clean fetch.
 Each app also carries an owner policy (precedence 1) admitting only
 coreyspangler@gmail.com, so Corey can never be locked out by a registry edit.
 The field-kit root page (`/`, a links page — no scanner) stays public by design.
+**Dec 2, ~9:25 p.m. CT fix:** the root page previously carried direct Muse
+file-storage download links for APK builds and for the one-plate test hotlist
+CSV — an ungated distribution path around the gate. Those links were removed
+the same night the gate was ordered; the root page now links only the gated
+builds, the access-request form, and the public repo. APKs move by
+hand-delivery only.
 
 **Sign-in methods:** Google sign-in and email one-time PIN are both enabled in
 the Access org (the same pair the fifth-lady projects use). Identity is
