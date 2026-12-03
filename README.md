@@ -6,20 +6,41 @@
 
 **Name (Nov 27, 2026):** this system was renamed **SURNIA** — for the northern hawk-owl, *Surnia ulula* — on Nov 27, 2026. It was developed and reviewed under the name NOCTUA; the review-round records, version folders, and UI drafts 1–6 in this repository keep that name, as the record of what they were.
 
-## Get the apps
+## Get the apps — access is gated
+
+**The working scanner builds are not public downloads.** As of
+December 2, 2026, every hosted build sits behind a per-person sign-in,
+and access is granted one person at a time through a request the
+project owner approves. A plate scanner is dual-use; the gate is the
+accountability trail — access is personal, activity is tied to the
+sign-in identity, and misuse is the user's own responsibility. The
+full workflow is documented in
+[`ACCESS-WORKFLOW.md`](ACCESS-WORKFLOW.md), and the gate's source is
+in [`access-dashboard/`](access-dashboard/).
 
 **Web apps — any modern phone browser, Android or iPhone, nothing to
 install.** On iPhone, open a link in Safari and use Share → Add to
-Home Screen to run it like an app:
+Home Screen to run it like an app. Each link asks for sign-in first;
+without an approved grant it stops at the login:
 
 - **SURNIA Mobile (web)** — https://surnia-field-kit.pages.dev/mobile/
 - **SURNIA Kincade Demo (web)** — https://surnia-field-kit.pages.dev/kincade/
 - **SURNIA OCR Tester (web)** — https://surnia-field-kit.pages.dev/ocr-tester/
-- **Public tester page** — https://thestoicopposition.com/surnia.html
+- **About page (public)** — https://thestoicopposition.com/surnia-tester.html
 
-**Android apps (APK)** ship through this repository's
-[Releases page](https://github.com/HiramMcknoxt/surnia/releases).
-The apps contain **no hot list** — every operator loads their own.
+**Request access:** fill in the
+[SURNIA Access Request form](https://docs.google.com/forms/d/e/1FAIpQLScafIIx4byNz4j24pW5S-oKkHVBxldy2cJzNhrRZ6HqSyiFIA/viewform)
+(who you are, your organization, the email you will sign in with, and
+why you need it). Approved requests are added in the access dashboard;
+sign-in starts working within about 15 minutes of approval.
+
+**Android apps (APK)** are offline by design — no INTERNET permission,
+nothing to sign in to — so they are hand-delivered to approved testers
+rather than posted for download. The apps contain **no hot list** —
+every operator loads their own.
+
+**Feedback:** feedback@autviam.net — test reports, breakage, and
+questions all go there.
 
 > ## ⚠️ DEVELOPMENT BUILDS — NOT DEPLOYMENT-READY
 >
@@ -158,6 +179,15 @@ The design is built on **labeled assumptions**: Path A is the planning assumptio
 | `credentialing/` | The Prytaneum credentialing-foundation spec (draft — not built) |
 | `argus/` | The ARGUS v0.2 advisory-monitor spec (draft — not built) |
 | `RELEASES.md` | The per-version index: battery results, verification status, reviewing round |
+| `ACCESS-WORKFLOW.md` | The access gate: how builds are gated, the request/approve flow, the dashboard, and the sync |
+| `access-dashboard/` | The gate's own source: dashboard Worker, policy reconciler, 2FA and god-mode requirements |
+| `COMPARISON-FLOCK-VS-SURNIA.md` | The side-by-side record: the incumbent vendor system vs. this design, costs and rules |
+| `builds/` | Current mobile build notes, the v0.1 soft-launch release notes, and the iOS route |
+| `field-tests/` | The December 2, 2026 on-device field-test session analysis |
+| `mobile/` | The mobile app's spec, test plan, settings audit, and QA records |
+| `ocr-eval/` | The web OCR engine evaluation (PP-OCR vs. Tesseract on a 43-photo Arkansas plate set) |
+| `foundation/` | The SURNIA Foundation structure and handoff report (council findings pending) |
+| `FIXED-NODE.md`, `NIGHT-KIT.md` | Fixed-node design (weatherproofed phone nodes) and the 850 nm IR night kit notes |
 
 ## The design in one paragraph
 
