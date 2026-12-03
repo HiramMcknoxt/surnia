@@ -14,6 +14,9 @@ const POLICY_NAME = "SURNIA approved users (dashboard-managed)";
 
 // Per-build groups -> the Access app/policy pairs each switch controls.
 const GROUPS = {
+  portal: [
+    { app: "1aeb5a03-7e2f-4cc1-b308-d5853fd3c4f9", policy: "2335800d-3bec-423f-b44f-294ffc623a95" }, // /portal/ — the front door
+  ],
   live: [
     { app: "d67ce931-dee2-493e-9e0f-a030a73bf6b5", policy: "773e921b-3651-4135-8f75-d1823e1ae88d" }, // /mobile/
   ],
@@ -30,7 +33,7 @@ const GROUPS = {
 };
 // Preview deployments (*.surnia-field-kit.pages.dev) admit anyone with any grant.
 const PREVIEWS = { app: "2ca85f2a-0e7a-4dd5-8804-34daef68e2ca", policy: "9b302bfa-f84e-4b38-ba15-bb7b8ad4bcf4" };
-const GROUP_LABELS = { live: "SURNIA Mobile — live", demo: "Kincade Demo", ocr: "OCR Tester", test: "Test builds" };
+const GROUP_LABELS = { portal: "Front Door (portal page)", live: "SURNIA Mobile — live", demo: "Kincade Demo", ocr: "OCR Tester", test: "Test builds" };
 // The Android apps are offline and hand-delivered: no sign-in can be enforced
 // inside them, so these "grants" are the distribution record — who was given
 // which APK build, when, and by whom. They never touch an Access policy.
@@ -301,7 +304,7 @@ const PAGE = `<!DOCTYPE html>
   <h2>Audit log</h2><div class="card audit" id="audit"></div>
 </main><div id="msg"></div>
 <script>
-const WEB = [["live","SURNIA Mobile — live"],["demo","Kincade Demo"],["ocr","OCR Tester"],["test","Test builds"]];
+const WEB = [["portal","Front Door (portal page)"],["live","SURNIA Mobile — live"],["demo","Kincade Demo"],["ocr","OCR Tester"],["test","Test builds"]];
 const APK = [["apk_mobile","SURNIA Mobile — Android app"],["apk_demo","Kincade Demo — Android app"],["apk_ocr","OCR Tester — Android app"]];
 const ALL = WEB.concat(APK);
 const LABELS = {}; ALL.forEach(([k,l])=>LABELS[k]=l);

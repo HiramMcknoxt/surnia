@@ -23,6 +23,10 @@ install.** On iPhone, open a link in Safari and use Share → Add to
 Home Screen to run it like an app. Each link asks for sign-in first;
 without an approved grant it stops at the login:
 
+- **The Front Door (start here)** — https://surnia-field-kit.pages.dev/portal/
+  — the one link that is shared: the tester, every gated build, the
+  APK tester download, and this repo, behind the same approved
+  sign-in. It is its own grant in the dashboard (key: `portal`).
 - **SURNIA Mobile (web)** — https://surnia-field-kit.pages.dev/mobile/
 - **SURNIA Kincade Demo (web)** — https://surnia-field-kit.pages.dev/kincade/
 - **SURNIA OCR Tester (web)** — https://surnia-field-kit.pages.dev/ocr-tester/
@@ -35,12 +39,19 @@ why you need it). Approved requests are added in the access dashboard;
 sign-in starts working within about 15 minutes of approval.
 
 **Android apps (APK)** are offline by design — no INTERNET permission,
-nothing to sign in to — so they are hand-delivered to approved testers
-rather than posted for download. The apps contain **no hot list** —
-every operator loads their own.
+nothing to sign in to — so no sign-in can be enforced inside them. The
+OCR Tester APK therefore downloads from behind the Front Door's gate,
+with the terms in plain sight next to the download (access is
+personal; misuse is the holder's responsibility — the canonical text
+is [`TESTER-CONSENT.md`](TESTER-CONSENT.md)); the other Android builds
+are hand-delivered to approved testers, and every hand-out is recorded
+in the dashboard. The apps contain **no hot list** — every operator
+loads their own.
 
 **Feedback:** feedback@autviam.net — test reports, breakage, and
-questions all go there.
+questions all go there. The feedback channel and the tester consent
+are documented in [`FEEDBACK.md`](FEEDBACK.md); how the loop improves
+the builds is in [`FEEDBACK-LOOP.md`](FEEDBACK-LOOP.md).
 
 > ## ⚠️ DEVELOPMENT BUILDS — NOT DEPLOYMENT-READY
 >
@@ -177,16 +188,19 @@ The design is built on **labeled assumptions**: Path A is the planning assumptio
 | `security-round/` | The dedicated threat-model round on NOCTUA 1.2.4 |
 | `1.0/` … `1.2.8/` | The versioned builds, oldest to newest — all development builds, none deployment-ready |
 | `credentialing/` | The Prytaneum credentialing-foundation spec (draft — not built) |
-| `argus/` | The ARGUS v0.2 advisory-monitor spec (draft — not built) |
+| `argus/` | The ARGUS v0.2 advisory-monitor spec (draft — not built), plus `COUNCIL-STATUS.md`: the Dec 2, 2026 ARGUS council record — full six-seat bench, dispatched in parallel, findings pending |
 | `RELEASES.md` | The per-version index: battery results, verification status, reviewing round |
 | `ACCESS-WORKFLOW.md` | The access gate: how builds are gated, the request/approve flow, the dashboard, and the sync |
-| `access-dashboard/` | The gate's own source: dashboard Worker, policy reconciler, 2FA and god-mode requirements |
+| `access-dashboard/` | The gate's own source: dashboard Worker, policy reconciler, 2FA and god-mode requirements, and the backup-admin / break-glass provision (`BACKUP-ACCESS.md`) |
+| `TESTER-CONSENT.md` | The canonical tester acknowledgment — one wording, used in the request form, the feedback doc, the testers' Space, and beside the front door's APK download |
+| `FEEDBACK.md`, `FEEDBACK-LOOP.md` | How testers report back and share test reads, and how the daily loop turns reports into measured build improvements |
+| `THREE-DEVICE-LINK.md` | The three-device patrol spec: scanner, tablet console, and the city phone as gateway — signed list packages down, receipt-gated scan bundles up, signal-loss behavior included |
 | `COMPARISON-FLOCK-VS-SURNIA.md` | The side-by-side record: the incumbent vendor system vs. this design, costs and rules |
 | `builds/` | Current mobile build notes, the v0.1 soft-launch release notes, and the iOS route |
 | `field-tests/` | The December 2, 2026 on-device field-test session analysis |
 | `mobile/` | The mobile app's spec, test plan, settings audit, and QA records |
 | `ocr-eval/` | The web OCR engine evaluation (PP-OCR vs. Tesseract on a 43-photo Arkansas plate set) |
-| `foundation/` | The SURNIA Foundation structure and handoff report (council findings pending) |
+| `foundation/` | The SURNIA Foundation structure and handoff report — the governance council is staged with all seven seats briefed; its findings panel stays marked PENDING until the council actually reports |
 | `FIXED-NODE.md`, `NIGHT-KIT.md` | Fixed-node design (weatherproofed phone nodes) and the 850 nm IR night kit notes |
 
 ## The design in one paragraph

@@ -71,3 +71,22 @@ should check whether the current build already covers each point below.
    and will be re-cut when SURNIA ships. Policy knobs — who may request
    access, which builds exist, 2FA defaults — stay configurable by the
    god-mode holder in the dashboard, not hard-baked into the gate.
+
+---
+
+# Related provision — BACKUP-ACCESS.md (Dec 2, 2026)
+
+The backup-admin / break-glass provision lives in `BACKUP-ACCESS.md`
+(same folder). Two points in it touch these requirements:
+
+1. **The god-mode transfer (requirement 2 above) is the activation
+   mechanism** for a designated backup admin — a temporary, time-boxed
+   (14-day maximum) transfer with automatic reversal, not a second
+   super-admin. The backup cannot transfer god mode onward, cannot
+   change the holder's own 2FA state, and every action inside the
+   window is audit-logged per requirement 3 above.
+2. **Recovery codes are part of enrollment.** If the god-mode holder
+   enables TOTP on his own account (requirement 4: off by default), the
+   one-time recovery codes issued at enrollment are stored with his
+   other recovery material — never only on the phone that might die.
+   A lost handset must not become a lost gate.

@@ -44,6 +44,7 @@ for (const r of resp.responses || []) {
   if (rec.builds) {
     // Map the form's checkbox labels to registry build keys.
     const map = [
+      [/front door/i, "portal"],
       [/live build/i, "live"], [/kincade demo \(web\)/i, "demo"], [/ocr tester \(web\)/i, "ocr"],
       [/test builds/i, "test"], [/mobile — android/i, "apk_mobile"], [/kincade demo — android/i, "apk_demo"],
       [/ocr tester — android/i, "apk_ocr"],
@@ -80,7 +81,7 @@ const code = `async () => {
     if (!email || byEmail[email]) continue;
     const rec = { name: s.name || "", email, agency: s.agency || "", supervisor: "", role: "", why: s.why || "",
       source: "form", form_response_id: s.response_id || "", status: "pending",
-      grants: { live: false, demo: false, ocr: false, test: false, apk_mobile: false, apk_demo: false, apk_ocr: false },
+      grants: { portal: false, live: false, demo: false, ocr: false, test: false, apk_mobile: false, apk_demo: false, apk_ocr: false },
       requested_builds: s.requested_builds || [], created_at: now, updated_at: now };
     await kvPut("person:" + email, JSON.stringify(rec));
     people.push(rec); byEmail[email] = rec; newPending++;
@@ -89,6 +90,7 @@ const code = `async () => {
   if (newPending) await kvPut("audit", JSON.stringify(auditLog.slice(0, 1000)));
   const approved = people.filter((p) => p.status === "approved");
   const GROUPS = {
+    portal: [{ app: "1aeb5a03-7e2f-4cc1-b308-d5853fd3c4f9", policy: "2335800d-3bec-423f-b44f-294ffc623a95" }],
     live: [{ app: "d67ce931-dee2-493e-9e0f-a030a73bf6b5", policy: "773e921b-3651-4135-8f75-d1823e1ae88d" }],
     demo: [{ app: "bce74aab-bf0d-4159-99dc-32ea59a1c098", policy: "c90e0fa2-1596-428e-a966-10f2f66271c8" }],
     ocr: [{ app: "ef1d2729-a821-4cbc-9fbd-a44fd8101e10", policy: "3db277ae-2398-4bb7-8bf9-281d231e8499" }],
@@ -105,7 +107,7 @@ const code = `async () => {
     const emails = [...new Set([COREY, ...approved.filter((p) => p.grants && p.grants[g]).map((p) => (p.email || "").toLowerCase())])];
     for (const ref of refs) await putPolicy(ref, emails);
   }
-  const anyGrant = approved.filter((p) => p.grants && ["live", "demo", "ocr", "test"].some((k) => p.grants[k])).map((p) => (p.email || "").toLowerCase());
+  const anyGrant = approved.filter((p) => p.grants && ["portal", "live", "demo", "ocr", "test"].some((k) => p.grants[k])).map((p) => (p.email || "").toLowerCase());
   await putPolicy(PREVIEWS, [...new Set([COREY, ...anyGrant])]);
   await kvPut("sync", JSON.stringify({ pending: false, requested_at: null, applied_at: now }));
   return { ok: true, new_pending: newPending, people_total: people.length, approved_total: approved.length };

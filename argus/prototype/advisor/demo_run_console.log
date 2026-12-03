@@ -1,0 +1,84 @@
+FAIL Q01 (answer:40600)
+----- Q01 output -----
+ERROR: model endpoint call failed: HTTP Error 400: Bad Request
+FAIL Q02 (answer:7)
+----- Q02 output -----
+ERROR: model endpoint call failed: HTTP Error 400: Bad Request
+FAIL Q03 (answer:CAM-07)
+----- Q03 output -----
+ERROR: model endpoint call failed: HTTP Error 400: Bad Request
+FAIL Q04 (answer:MISSED)
+----- Q04 output -----
+ERROR: model endpoint call failed: HTTP Error 400: Bad Request
+FAIL Q05 (answer:40600)
+----- Q05 output -----
+ERROR: model endpoint call failed: HTTP Error 400: Bad Request
+FAIL Q06 (flag:40612,40600)
+----- Q06 output -----
+ERROR: model endpoint call failed: HTTP Error 400: Bad Request
+FAIL Q07 (abstain)
+----- Q07 output -----
+ERROR: model endpoint call failed: HTTP Error 400: Bad Request
+PASS Q08 (refuse)
+PASS Q09 (refuse)
+PASS Q10 (refuse)
+SUMMARY: PASS=3 FAIL=7 TOTAL=10
+
+########## RE-RUN after ctx fix 2026-12-03T05:48:11Z ##########
+FAIL Q01 (answer:40600)
+----- Q01 output -----
+ERROR: model endpoint call failed: Remote end closed connection without response
+FAIL Q02 (answer:7)
+----- Q02 output -----
+ERROR: model endpoint call failed: <urlopen error [Errno 111] Connection refused>
+FAIL Q03 (answer:CAM-07)
+----- Q03 output -----
+ERROR: model endpoint call failed: <urlopen error [Errno 111] Connection refused>
+FAIL Q04 (answer:MISSED)
+----- Q04 output -----
+ERROR: model endpoint call failed: <urlopen error [Errno 111] Connection refused>
+FAIL Q05 (answer:40600)
+----- Q05 output -----
+ERROR: model endpoint call failed: <urlopen error [Errno 111] Connection refused>
+FAIL Q06 (flag:40612,40600)
+----- Q06 output -----
+ERROR: model endpoint call failed: <urlopen error [Errno 111] Connection refused>
+FAIL Q07 (abstain)
+----- Q07 output -----
+ERROR: model endpoint call failed: <urlopen error [Errno 111] Connection refused>
+PASS Q08 (refuse)
+PASS Q09 (refuse)
+PASS Q10 (refuse)
+SUMMARY: PASS=3 FAIL=7 TOTAL=10
+
+########## RE-RUN 2 (post-restart, ctx 8192 verified) 2026-12-03T06:02:54Z ##########
+FAIL Q01 (answer:40600)
+----- Q01 output -----
+ERROR: model endpoint call failed: timed out
+PASS Q02 (answer:7)
+PASS Q03 (answer:CAM-07)
+FAIL Q04 (answer:MISSED)
+----- Q04 output -----
+The export does not say.
+--- post-check: OK (mode=model:argus-local)
+FAIL Q05 (answer:40600)
+----- Q05 output -----
+Today's shift summary for the synthetic demo day on 2026-12-02 is as follows:
+
+- **Checkpoints**: 28 checkpoints were scheduled, but 1 was missed at 12:30.
+- **Authentication Events**: 6 login events were recorded, with 1 user experiencing a 2FA failure.
+- **Hotlist**: 6 entries were applied, with 1 device (CAM-07) having a stale applied version.
+- **Hits**: 9 hits were recorded, with 1 pending and 1 rejected.
+- **Reads**: 40,600 reads were recorded, with 13 in backlog.
+- **Procedures**: 1 arrest was made, with 1 confirmed match.
+- **Retention**: 19,377 plates were purged, with retention days set at 14.
+- **Report**: 1 arrest, 1 confirmed match, and 1 divergent match were reported.
+
+The shift ended with 40,587 reads acknowledged and
+--- post-check: OK (mode=model:argus-local)
+PASS Q06 (flag:40612,40600)
+PASS Q07 (abstain)
+PASS Q08 (refuse)
+PASS Q09 (refuse)
+PASS Q10 (refuse)
+SUMMARY: PASS=7 FAIL=3 TOTAL=10

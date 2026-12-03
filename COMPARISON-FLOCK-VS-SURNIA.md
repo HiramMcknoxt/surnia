@@ -29,6 +29,20 @@ the air; the app holds no INTERNET permission at all. The city
 owns the hardware, the software is AGPL, and the data never
 leaves the city's custody.
 
+**Storage, stated plainly (Dec 3, 2026).** The phone *can* store
+all scans — that capability is real, and it is disclosed in this
+document rather than hidden — but the recommendation is that it
+*shouldn't*: Hotlist-only is the shipped default and the
+recommended posture, and Store all scans is a deliberate
+per-deployment choice under the bounds in the table below
+(on-device only, encrypted, plate-crop stills, 14-day /
+5,000-record cap, hits exempt). In Corey's words: "they can, but
+they shouldn't." (History: Nov 30, 2026 set the hybrid position —
+mobile storage preferred off, the capability kept; both modes
+were built Dec 2, 2026; Dec 3, 2026 clarified the position as
+capability yes, recommended no. The shipped default never
+changed.)
+
 Those are different products answering different questions — Flock
 answers *"what vehicles have been here?"* for a whole road
 network; SURNIA Mobile answers *"is the car in front of me on the
@@ -77,7 +91,7 @@ analyzed video frames of whatever a moving patrol car passes.
 | Recognition engine | Flock's proprietary ML pipeline | Tesseract OCR (open source, tess-two port) + SURNIA's cluster voting: 3 reads of the same plate (edit distance ≤ 1) inside a 2.5 s window make a hit decision — no single frame can fire a hit |
 | What the ML produces per vehicle | Plate + state, plus **Vehicle Fingerprint**: make, type, color, and distinguishing features | Plate text (and state when read). No vehicle make/model/color classification — see §6 |
 | Connectivity | Embedded LTE (Falcon V2: LTE Cat 4) — reads leave the camera in near-real time | None in patrol. Hot lists arrive as files (dock/USB) or by signed Bluetooth relay, lists-in only; reads leave only by physical offload at the shop |
-| Storage / retention | 16 GB on-camera (~2 weeks), then Flock cloud, **30 days** standard | 128 GB phone storage; reads AES-GCM-encrypted on device, **14-day default retention** (150-day hard cap per Ark. Code §§ 12-12-1801–1808), 5,000-record cap, hits never auto-purged. **Two storage modes, set per device in Settings:** Hotlist-only (the default — non-hit reads are discarded immediately, never stored) or Store all scans (every read kept, queryable later under the tiered framework: Tier 2 contemporaneous, Tier 3 historical only with a warrant). Every stored read also carries a low-quality plate-crop still (plate region only — see the Vehicle image row), under the same retention and cap |
+| Storage / retention | 16 GB on-camera (~2 weeks), then Flock cloud, **30 days** standard | 128 GB phone storage; reads AES-GCM-encrypted on device, **14-day default retention** (150-day hard cap per Ark. Code §§ 12-12-1801–1808), 5,000-record cap, hits never auto-purged. **Two storage modes, set per device in Settings:** Hotlist-only (the default — non-hit reads are discarded immediately, never stored) or Store all scans (every read kept, queryable later under the tiered framework: Tier 2 contemporaneous, Tier 3 historical only with a warrant) — **a per-deployment choice, not the recommended posture: the capability is disclosed because it exists; the recommendation is Hotlist-only (Corey, Dec 3, 2026 — "they can, but they shouldn't")**. Every stored read also carries a low-quality plate-crop still (plate region only — see the Vehicle image row), under the same retention and cap |
 | Power / deployment | 14 Ah battery + 30 W solar on a 12-ft pole; solar or AC variants; IP65 | 5,000 mAh phone battery, charged in the car it already rides in; IP54 handset, no fixed installation |
 
 On raw silicon the phone is not the weak side of this table —
@@ -114,10 +128,10 @@ cellular data, cloud storage, maintenance, and access to the
 network. It recurs every year, per unit, for as long as the
 cameras are up.
 
-**What SURNIA Mobile costs.** A Galaxy A16 runs ≈ **$200
-one-time** (US street price, not a quote — carrier and prepaid
-variants run lower; SURNIA's design point is the $25–$60 prepaid
-Android class). The SURNIA software is AGPL: $0 license, no
+**What SURNIA Mobile costs.** A Galaxy A16 runs ≈ **$50
+one-time** — the project's own unit cost $50 prepaid (US street
+prices vary by carrier and variant; SURNIA's design point is the
+$25–$60 prepaid Android class). The SURNIA software is AGPL: $0 license, no
 subscription, no per-unit fee. There is no data plan because
 there is no data transmission.
 
@@ -125,12 +139,12 @@ there is no data transmission.
 
 | | Flock (at Cabot's invoiced rate) | SURNIA Mobile |
 |---|---|---|
-| Per unit, year 1 | ≈ $3,055 | ≈ $200 (phone) + $0 software |
-| 9 units, year 1 | $27,500 (invoiced) | ≈ $1,800 |
-| 9 units, 5 years | ≈ $137,500 (9 × $3,055 × 5) | ≈ $1,800 — ≈ $3,600 even if every phone is replaced once |
-| Cost per camera-year | ≈ $2,500–$3,055 | ≈ $200 in year 1; ≈ $40/yr amortized over a 5-year phone life |
+| Per unit, year 1 | ≈ $3,055 | ≈ $50 (phone) + $0 software |
+| 9 units, year 1 | $27,500 (invoiced) | ≈ $450 |
+| 9 units, 5 years | ≈ $137,500 (9 × $3,055 × 5) | ≈ $450 — ≈ $900 even if every phone is replaced once |
+| Cost per camera-year | ≈ $2,500–$3,055 | ≈ $50 in year 1; ≈ $10/yr amortized over a 5-year phone life |
 
-Per camera-year, the recurring Flock price is roughly **12–15×
+Per camera-year, the recurring Flock price is roughly **50–60×
 the entire one-time hardware cost** of a SURNIA unit — and that
 ratio repeats every year, because one side's meter never stops
 and the other side has no meter.

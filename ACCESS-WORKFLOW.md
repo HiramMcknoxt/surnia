@@ -14,6 +14,7 @@ these returns a 302 redirect to the Access login — verified by clean fetch.
 
 | Build | Path | Access app ID | Dashboard-managed policy ID |
 |---|---|---|---|
+| Front Door (portal) | `/portal/` | `1aeb5a03-7e2f-4cc1-b308-d5853fd3c4f9` | `2335800d-3bec-423f-b44f-294ffc623a95` |
 | SURNIA Mobile (live) | `/mobile/` | `d67ce931-dee2-493e-9e0f-a030a73bf6b5` | `773e921b-3651-4135-8f75-d1823e1ae88d` |
 | Kincade Demo | `/kincade/` | `bce74aab-bf0d-4159-99dc-32ea59a1c098` | `c90e0fa2-1596-428e-a966-10f2f66271c8` |
 | OCR Tester | `/ocr-tester/` | `ef1d2729-a821-4cbc-9fbd-a44fd8101e10` | `3db277ae-2398-4bb7-8bf9-281d231e8499` |
@@ -46,6 +47,8 @@ the test one versus the OCR scanner one"). The build list, used identically in
 the request form, the dashboard, and the registry:
 
 **Web builds (sign-in enforced by the Access policies above):**
+- **Front Door — portal page** (`/portal/`) — the single link that is shared;
+  see "The front door" below
 - **SURNIA Mobile — live** (`/mobile/`)
 - **Kincade Demo** (`/kincade/`)
 - **OCR Tester** (`/ocr-tester/`)
@@ -66,7 +69,7 @@ access either — previews follow web grants only.
 Each person's record is a build-by-build matrix: for every build — none /
 requested / approved / revoked, with timestamps. The request form asks
 "Which build(s) do you need access to?" (required, checkboxes over the same
-seven builds); the answer lands on the pending record as `requested_builds`,
+eight builds); the answer lands on the pending record as `requested_builds`,
 the dashboard pre-checks those builds in the approval card, and Corey adjusts
 before approving. The audit log records build + action for every grant,
 ungrant, and revocation.
@@ -83,8 +86,8 @@ working surface, not a mockup:
   "why" from the request, status (pending / approved / denied / revoked),
   granted-by and granted-at, revoked-at.
 - **Per-build switches** — each approved person can be granted or un-granted
-  the live build, the Kincade demo, the OCR scanner, and the test builds
-  independently.
+  the front door, the live build, the Kincade demo, the OCR scanner, and the
+  test builds independently.
 - **Manual add** — Corey can add a person directly (name, email, agency,
   supervisor, role) without a form submission, for onboarding testers fast.
 - **Audit log** — every approval, denial, grant change, and revocation, with
@@ -96,6 +99,55 @@ The registry lives in Cloudflare KV namespace `SURNIA_ACCESS_REGISTRY`
 `audit`, `sync`, and `config` keys. Worker source:
 `~/workspace/noctua-1.0/access-dashboard/worker.js`.
 
+## The front door (added Dec 2, 2026, late evening)
+
+**https://surnia-field-kit.pages.dev/portal/** is the one link that gets
+shared — with Ben, with friends, with officials. It is its own gated build
+(grant key **`portal`** in the registry, the dashboard, and the request
+form) with its own Access app and dashboard-managed policy (table above),
+so Corey grants and revokes the door itself like any other build, and the
+owner protection is the same: the sync keeps Corey in every policy, so he
+cannot lock himself out.
+
+Behind the sign-in, the page carries:
+
+- **The repo** — a card linking github.com/HiramMcknoxt/surnia, described
+  as what it is: the live, current project record. The page links out to
+  the repo rather than embedding a snapshot, so the section cannot go
+  stale.
+- **The HTML tester** — the `/ocr-tester/` build (type in a target plate,
+  watch the reads), first and labeled "tester," plus cards for the other
+  gated builds. Those builds keep their own gates; the door is a front
+  door, not a replacement gate.
+- **The APK tester** — the OCR Tester Android app, downloadable from
+  behind the gate. The APK is 43.4 MB, over the 25 MB Pages file limit,
+  so it is stored on the host as five chunks under `/portal/chunks/`
+  (all behind the same Access app) and the page assembles it in the
+  browser, verifies its SHA-256
+  (`36ea1a0155f7620df77d2d0753753100b427c148476619494bbdf5b7896939e9`),
+  and only then saves it as `surnia-ocr-tester.apk`. The disclaimer sits
+  in plain sight directly above the download button, in the terms Corey
+  set: the APKs run offline by design and cannot enforce a sign-in once
+  downloaded, so access is personal, non-transferable, and misuse is the
+  holder's responsibility — the canonical consent text from
+  `TESTER-CONSENT.md`, quoted on the page with the four-point
+  acknowledgment in full.
+- **The feedback route** — the feedback form and feedback@autviam.net.
+
+Pointers updated the same night: the Stoic tester page's calls to action
+now open the front door and name it the single link to share; the
+friends-testing Space leads with it; the field-kit root page carries a
+front-door card. (The Stoic page's old "Android apps are published as
+releases on the repository" button was removed in the same pass — no
+releases exist on the repo, and the sentence advertised an ungated
+download path that was never real.)
+
+**Verified at build time:** clean unauthenticated fetches of `/portal/`
+and of an APK chunk URL both return 302 to the Access login (the portal
+app's audience), `/mobile/` still 302s, the root page still returns 200,
+and the sync reconciles the portal policy with the other six (seven
+dashboard-managed policies in total).
+
 ## The flow
 
 1. **Request.** The person fills in the **SURNIA Access Request** form
@@ -103,10 +155,15 @@ The registry lives in Cloudflare KV namespace `SURNIA_ACCESS_REGISTRY`
    https://docs.google.com/forms/d/e/1FAIpQLScafIIx4byNz4j24pW5S-oKkHVBxldy2cJzNhrRZ6HqSyiFIA/viewform
    Fields: full name; organization/agency and role; the email they will sign
    in with; why they need access; **which build(s) they need** (required —
-   the seven builds listed above); and a required acknowledgment — access is
-   personal, activity is tied to their identity, misuse is their
-   responsibility. Responses land in the form's responses in Corey's Google
-   account.
+   the eight builds listed above, Front Door included); and a required
+   acknowledgment carrying the canonical tester consent (all four points:
+   personal and non-transferable; activity tied to identity, misuse the
+   tester's responsibility; test plates only — own or authorized, never
+   hotlist data; shared data used only to improve SURNIA and never
+   published). The canonical text lives in `TESTER-CONSENT.md` at the repo
+   root and is quoted verbatim in `FEEDBACK.md`, on the friends-testing
+   Space, and beside the front door's APK download. Responses land in the
+   form's responses in Corey's Google account.
 2. **Intake.** The sync (below) pulls new responses into the registry as
    pending requests within ~15 minutes. They appear in the dashboard queue.
 3. **Decision — Corey only.** In the dashboard, Corey approves (choosing which
@@ -124,7 +181,7 @@ API token for it is blocked (the connector's grant lacks
 - Dashboard actions update the KV registry immediately and mark sync pending.
 - **Vesper's reconciler** — `~/workspace/noctua-1.0/access-dashboard/sync-access.mjs`,
   run by cron job `surnia-access-sync` every 15 minutes — pulls form responses
-  into the registry and rewrites all six dashboard-managed Access policies to
+  into the registry and rewrites all seven dashboard-managed Access policies to
   match it, then clears the pending flag.
 - Failures are appended to `access-dashboard/sync-log.md` and reported in the
   main chat; the cron stays silent when nothing changes.
@@ -140,6 +197,24 @@ Machine access for Vesper: the Worker accepts an `X-Admin-Secret` header for
 API calls (used by the reconciler and for verification). The secret value
 lives only in the registry's `config` key — never print it, never put it in a
 document.
+
+## Backup access / break-glass
+
+The gate's one structural risk is that it has exactly one administrator.
+The provision for it — what happens if Corey's phone dies mid-patrol, how a
+designated backup admin would be activated, what they can and cannot do,
+how the window closes, and the recovery path back to Corey-only — is
+written in full in
+[`access-dashboard/BACKUP-ACCESS.md`](access-dashboard/BACKUP-ACCESS.md).
+The short form: patrols in the field never depend on the dashboard (passes
+already issued stay valid); a lost phone suspends only administration;
+Corey's identity is his sign-in, not his handset, so a replacement device
+restores him in full; and a backup, if Corey ever names one, holds **no
+standing access** — activation is the god-mode transfer from
+`access-dashboard/2FA-REQUIREMENTS.md` used temporarily (14-day maximum,
+auto-reversing, fully audit-logged). **As of this writing nobody is
+designated and no backup grant exists.** The provision is paper until
+Corey names a person.
 
 ## Fallback: manual policy edit (no dashboard)
 
@@ -193,3 +268,26 @@ enforce per-account access) — his call, not made here.
   record alone would not have). Revocation cleared all seven build grants
   with per-build timestamps, and a final read-back showed every policy
   Corey-only again. The test record was deleted; its audit entries remain.
+
+## Sync runner — systemd migration attempted and REJECTED (Dec 2, 2026, ~21:45–21:55 CT)
+
+Corey approved moving the sync off the agent cron (`surnia-access-sync`, every
+15 min) onto a systemd timer so the per-run approval cards would stop (the
+Cloudflare `execute` method is not preapprovable). It does not work, and the
+cron was left exactly as it was — do not re-attempt without a new fact:
+
+- The sync script's two CLIs (`/opt/hatch/bin/hatch_gws_cli`,
+  `/opt/hatch/bin/cloudflare`) only complete inside an agent session context.
+- Evidence: the identical `hatch_gws_cli forms forms get` call returns in
+  ~1.7 s from an agent shell, and also succeeds from a detached (setsid)
+  process that inherits the full agent environment. Under systemd (PID 1,
+  clean environment + the /run/hatch daemon socket paths), the same call
+  blocks indefinitely reading a unix socket — probe 1 (no proxy env) was
+  stopped manually after ~3.3 min; probe 2 (full proxy + cert env added,
+  TimeoutStartSec=90) was killed by the timeout, Result=timeout. The missing
+  ingredient is the live agent-session identity, which a static unit file
+  cannot legitimately supply.
+- The test units (`surnia-access-sync.service`/`.timer`, `surnia-probe2`)
+  were removed and the daemon reloaded; the agent cron remains the runner,
+  enabled and healthy. The approval cards are the cost of the agent layer;
+  the alternative would need a platform change, not a unit file.

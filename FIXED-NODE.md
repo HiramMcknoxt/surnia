@@ -81,7 +81,7 @@ Rain is the easy problem. **Heat and the battery are the killers.**
   (Flock's answer is 30 W + a separate 14 Ah pack), or mains where
   the mount has it. A phone running duty-cycled camera+OCR draws
   roughly 2–5 W — the budget closes with margin.
-- **Theft/tamper:** mount high; the asset is ~$200, data is
+- **Theft/tamper:** mount high; the asset is ~$120 all-in, data is
   encrypted at rest, the device is remotely lockable/wipable, and
   the node holds nothing the server hasn't already got (post-ACK)
   except the current cycle.
@@ -109,6 +109,14 @@ not, so the defaults matter more, not less:
 - **Mode A (hotlist-only) is the fixed-node default**: no image of
   any plate that did not hit. Mode B on a fixed node requires the
   Round 9 attestation gate, same as anywhere.
+- **The same recommendation governs patrol phones** (Corey,
+  Dec 3, 2026 — capability yes, recommended no): a patrol phone
+  *can* store all scans — the capability is built and disclosed —
+  but it *shouldn't*; hotlist-only is the shipped default and the
+  recommended posture there too, and store-all is a deliberate
+  per-deployment choice. (Position history: Nov 30, 2026 hybrid —
+  mobile storage preferred OFF, capability kept; both modes built
+  Dec 2, 2026; clarified Dec 3, 2026. The default never changed.)
 - Retention, encryption at rest, and the Tier 3 judicial-
   authorization binding from Round 9 §5.4 apply unchanged.
 - The node has connectivity for *exports and receipts*, not for
@@ -122,16 +130,16 @@ Per node, rough street prices (estimates, labeled as such):
 
 | | Flock Falcon | SURNIA fixed node |
 |---|---|---|
-| Hardware | leased, $0 purchase | ~$50–200 phone + ~$30 enclosure + ~$40 solar ≈ **$120–270 once** |
+| Hardware | leased, $0 purchase | ~$50 phone + ~$30 enclosure + ~$40 solar ≈ **$120 once** |
 | Service | included in subscription | data-only SIM ≈ $10–15/mo |
-| Year 1 | ≈ $3,055 (Cabot's verified per-unit rate) | ≈ **$240–450** |
-| 5 years | ≈ $15,275 | ≈ **$720–1,170** (incl. one phone replacement) |
+| Year 1 | ≈ $3,055 (Cabot's verified per-unit rate) | ≈ **$240–300** |
+| 5 years | ≈ $15,275 | ≈ **$770–1,070** (incl. one phone replacement) |
 
 What the Flock dollar still buys that this does not: the IR night
 sensor at range, highway-speed stills, a maintained installed
 network, and someone else's problem when a unit dies. What this
 buys that Flock does not: the city owns the node, the data, and
-the off switch — and a dead node is a $200 errand, not a contract.
+the off switch — and a dead node is a $50 errand, not a contract.
 
 ## 7. Open questions
 

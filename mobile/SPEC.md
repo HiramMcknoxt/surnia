@@ -104,6 +104,21 @@ The app is the engine of the SURNIA Mobile Kit (see KIT.md).
      the tiered framework — Tier 2 contemporaneous queries, Tier 3
      historical searches only with a prior warrant or court order.
      The mode changes what is KEPT; it never changes those gates.
+   - **The recommendation (Corey, Dec 3, 2026): capability yes,
+     recommended no.** Mode B is a real capability and it is
+     disclosed here rather than hidden — a patrol phone *can*
+     store all scans — but it *shouldn't*: Mode A is both the
+     shipped default and the recommended posture, and choosing
+     Mode B is a deliberate per-deployment decision, made on the
+     record, under the bounds above (on-device only, encrypted,
+     plate-crop stills ≤320 px, 14-day / 5,000-record cap, hits
+     exempt from purge). *History: Nov 30, 2026 — the hybrid
+     position (mobile storage preferred OFF, kept technically
+     possible if a deployment requires it); Dec 2, 2026 — both
+     modes built as a per-device setting; Dec 3, 2026 — a brief
+     same-night direction to make store-all the default was
+     refined by Corey himself before it shipped ("they can, but
+     they shouldn't"). The shipped default never changed.*
    The setting persists across restarts, takes effect immediately
    when changed (the very next read), and the current mode is
    shown on the Patrol screen and the app-wide status line and

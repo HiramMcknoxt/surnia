@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARGUS — Read-Only Advisory Prototype</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%23f7f1e3'/%3E%3Cpath d='M8 48C18 29 32 20 48 20s30 9 40 28C78 67 64 76 48 76S18 67 8 48Z' fill='white' stroke='%23a34d28' stroke-width='5'/%3E%3Ccircle cx='48' cy='48' r='15' fill='%23d79b43'/%3E%3Ccircle cx='48' cy='48' r='7' fill='%232c2620'/%3E%3Ccircle cx='19' cy='17' r='6' fill='%23a34d28'/%3E%3Ccircle cx='77' cy='17' r='6' fill='%23a34d28'/%3E%3Ccircle cx='19' cy='79' r='6' fill='%23a34d28'/%3E%3Ccircle cx='77' cy='79' r='6' fill='%23a34d28'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --cream:#f7f1e3; --cream-deep:#efe3cb; --paper:#fffdf6; --ink:#2c2620;
+    --muted:#756857; --rust:#a34d28; --rust-dark:#7e3718; --rust-soft:#f3ddcb;
+    --gold:#d79b43; --gold-soft:#f7e7bd; --line:#ddd0b8; --bad:#8f2f22;
+    --bad-soft:#f8e3dc; --ok:#4c6b3c; --shadow:0 16px 40px rgba(84,55,25,.12);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:
+      radial-gradient(circle at 12% 0%, rgba(215,155,67,.20), transparent 28rem),
+      radial-gradient(circle at 88% 12%, rgba(163,77,40,.10), transparent 24rem),
+      linear-gradient(180deg,var(--cream) 0%,#fbf6ea 52%,var(--cream) 100%);
+    color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:16.5px;line-height:1.55;-webkit-text-size-adjust:100%;
+  }
+  button,input,textarea{font:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{
+    outline:3px solid rgba(215,155,67,.55);outline-offset:2px;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:18px 14px 34px}
+
+  /* ---------- ARGUS mark ---------- */
+  .avatar{
+    --avatar-bg:#fff8e8;
+    flex:0 0 auto;display:grid;place-items:center;border-radius:50%;
+    background:radial-gradient(circle at 35% 28%,#fffef9,var(--avatar-bg) 68%);
+    border:1px solid rgba(163,77,40,.32);
+    box-shadow:0 8px 22px rgba(84,55,25,.13), inset 0 0 0 5px rgba(215,155,67,.08);
+    overflow:hidden;
+  }
+  .avatar.hero{width:104px;height:104px}
+  .avatar.message{width:48px;height:48px;box-shadow:0 5px 14px rgba(84,55,25,.12)}
+  .argus-avatar-svg{width:100%;height:100%;display:block}
+  .argus-avatar-svg .eye-outline{fill:#fff;stroke:var(--rust);stroke-width:3.4}
+  .argus-avatar-svg .iris{fill:var(--gold)}
+  .argus-avatar-svg .pupil{fill:var(--ink)}
+  .argus-avatar-svg .glint{fill:#fff;opacity:.9}
+  .argus-avatar-svg .mini-eye-shell{fill:#fff;stroke:var(--rust);stroke-width:2.2}
+  .argus-avatar-svg .mini-eye-dot{fill:var(--rust-dark)}
+  .argus-avatar-svg .eyelid{
+    fill:var(--avatar-bg);opacity:0;transform:scaleY(.12);
+    transform-box:fill-box;transform-origin:center top;
+  }
+  .argus-avatar-svg .voice-ring{
+    fill:none;stroke:var(--gold);stroke-width:2;opacity:0;
+    transform-box:fill-box;transform-origin:center;
+  }
+  .avatar.state-idle .eyelid{animation:argusBlink 5.6s infinite}
+  .avatar.state-thinking .iris-group{animation:argusScan 1.05s ease-in-out infinite alternate}
+  .avatar.state-thinking .mini-eye-dot{animation:argusThink 1.05s ease-in-out infinite alternate}
+  .avatar.state-speaking .voice-ring{animation:argusVoice 1.15s ease-out infinite}
+  .avatar.state-speaking .ring-two{animation-delay:.32s}
+  .avatar.state-speaking .iris-group{animation:argusSpeak .55s ease-in-out infinite alternate}
+  .avatar.state-listening{border-color:var(--gold);box-shadow:0 0 0 5px rgba(215,155,67,.18),0 8px 22px rgba(84,55,25,.13)}
+  .avatar.state-listening .mini-eye-dot{animation:argusThink .7s ease-in-out infinite alternate}
+  .avatar.state-guard{--avatar-bg:#fbeee7;border-color:rgba(143,47,34,.45)}
+  .avatar.state-guard .eye-outline{stroke:var(--bad)}
+  @keyframes argusBlink{0%,91%,100%{opacity:0;transform:scaleY(.12)}94%,96%{opacity:1;transform:scaleY(1)}}
+  @keyframes argusScan{from{transform:translateX(-4px)}to{transform:translateX(4px)}}
+  @keyframes argusThink{from{transform:translateY(-1px)}to{transform:translateY(1.5px)}}
+  @keyframes argusSpeak{from{transform:translateY(-.7px)}to{transform:translateY(.7px)}}
+  @keyframes argusVoice{0%{opacity:.55;transform:scale(.78)}75%,100%{opacity:0;transform:scale(1.08)}}
+
+  /* ---------- Header / trust badges ---------- */
+  header{
+    position:relative;padding:26px 28px 22px;margin-bottom:14px;overflow:hidden;
+    background:linear-gradient(135deg,rgba(255,253,246,.98),rgba(255,248,232,.94));
+    border:1px solid rgba(163,77,40,.24);border-radius:28px;box-shadow:var(--shadow);
+  }
+  header::after{
+    content:"";position:absolute;width:280px;height:280px;border:1px solid rgba(215,155,67,.18);
+    border-radius:50%;right:-110px;top:-150px;box-shadow:0 0 0 34px rgba(215,155,67,.035),0 0 0 72px rgba(163,77,40,.025);
+    pointer-events:none;
+  }
+  .hero{display:flex;gap:20px;align-items:center;position:relative;z-index:1}
+  .eyebrow{font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--rust);margin-bottom:3px}
+  h1{
+    font-family:Georgia,'Iowan Old Style','Palatino Linotype','Times New Roman',serif;
+    font-size:clamp(38px,7vw,58px);letter-spacing:.11em;line-height:.95;margin:0;font-weight:700;
+  }
+  .sub{
+    color:var(--muted);font-family:Georgia,'Iowan Old Style',serif;font-style:italic;
+    margin-top:8px;font-size:clamp(16px,2.6vw,19px);max-width:620px;
+  }
+  .badges{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+  .badge{
+    border:1px solid rgba(163,77,40,.42);color:var(--rust-dark);border-radius:999px;
+    padding:5px 11px;font-size:12.5px;font-weight:750;letter-spacing:.055em;background:rgba(255,255,255,.68);
+  }
+
+  /* ---------- Connection ---------- */
+  .panel{
+    background:rgba(255,253,246,.92);border:1px solid var(--line);border-radius:20px;
+    padding:13px 15px;margin-bottom:16px;box-shadow:0 8px 24px rgba(84,55,25,.07);
+  }
+  .connection-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .status{font-size:15.5px;font-weight:650}
+  .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;background:#b9ac93;vertical-align:baseline}
+  .dot.ok{background:var(--ok);box-shadow:0 0 0 4px rgba(76,107,60,.13)}
+  .dot.bad{background:var(--bad);box-shadow:0 0 0 4px rgba(143,47,34,.12)}
+  #modelText{color:var(--muted);font-size:14.5px;margin-left:auto}
+  details.endpoint-settings{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+  details.endpoint-settings summary{color:var(--rust-dark);font-weight:700;cursor:pointer;width:max-content;max-width:100%}
+  .endpoint-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .endpoint-row input{
+    flex:1 1 260px;font-size:16px;padding:11px 13px;border:1px solid var(--line);
+    border-radius:12px;background:#fff;color:var(--ink);min-height:48px;
+  }
+  .endpoint-row button,.send-button{
+    min-height:48px;padding:11px 18px;border-radius:999px;border:1px solid var(--rust);
+    background:var(--rust);color:#fff;font-weight:750;box-shadow:0 7px 16px rgba(163,77,40,.18);
+  }
+  .endpoint-row button:active,.send-button:active{background:var(--rust-dark)}
+  .send-button:disabled{background:#c8b894;border-color:#c8b894;cursor:wait;box-shadow:none}
+
+  /* ---------- Conversation ---------- */
+  #log{display:flex;flex-direction:column;gap:18px;margin:4px 0 16px}
+  .exchange{display:flex;flex-direction:column;gap:10px}
+  .turn{display:flex;gap:10px;align-items:flex-start}
+  .turn.user{justify-content:flex-end;padding-left:15%}
+  .turn.argus{justify-content:flex-start;padding-right:7%}
+  .bubble{
+    border:1px solid var(--line);background:var(--paper);padding:13px 15px;
+    box-shadow:0 8px 22px rgba(84,55,25,.07);overflow-wrap:anywhere;
+  }
+  .turn.user .bubble{
+    background:linear-gradient(135deg,var(--rust),var(--rust-dark));color:#fff;border-color:var(--rust-dark);
+    border-radius:22px 22px 6px 22px;max-width:100%;
+  }
+  .turn.argus .bubble{border-radius:6px 22px 22px 22px;flex:1;min-width:0}
+  .speaker{font-size:12px;font-weight:850;letter-spacing:.11em;text-transform:uppercase;margin-bottom:5px}
+  .turn.user .speaker{color:#ffe1b7;text-align:right}
+  .turn.argus .speaker{color:var(--rust)}
+  .q,.a{white-space:pre-wrap;word-wrap:break-word}
+  .q{font-size:16.5px}
+  .a{font-size:16.5px}
+  .a .citation{
+    display:inline-block;padding:0 5px;margin:0 1px;border-radius:6px;
+    background:var(--gold-soft);color:#684408;font-size:.88em;font-weight:700;white-space:nowrap;
+  }
+  .meta{
+    margin-top:10px;font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:7px;
+  }
+  .meta::before{content:"✓ ";color:var(--ok);font-weight:900}
+  .turn.argus.refusal .bubble{background:#fffaf6;border-color:rgba(143,47,34,.38);box-shadow:inset 4px 0 0 var(--bad),0 8px 22px rgba(84,55,25,.07)}
+  .turn.argus.refusal .speaker{color:var(--bad)}
+  .turn.argus.err .bubble{background:var(--bad-soft);border-color:rgba(143,47,34,.35)}
+  .turn.argus.err .a{color:var(--bad)}
+  .pending-line{display:flex;align-items:center;gap:10px;color:var(--muted);font-style:italic}
+  .thinking-dots{display:inline-flex;gap:4px}
+  .thinking-dots span{width:7px;height:7px;border-radius:50%;background:var(--rust);animation:dotBounce 1s infinite}
+  .thinking-dots span:nth-child(2){animation-delay:.14s}.thinking-dots span:nth-child(3){animation-delay:.28s}
+  @keyframes dotBounce{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+
+  /* ---------- Suggestions / composer ---------- */
+  .suggestions{margin:2px 0 12px}
+  .suggestions h2{
+    font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;
+  }
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+  .chip{
+    flex:0 0 auto;max-width:290px;border:1px solid rgba(163,77,40,.35);border-radius:999px;
+    background:rgba(255,253,246,.92);color:var(--rust-dark);padding:8px 12px;font-size:14px;font-weight:650;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(84,55,25,.06);
+  }
+  .chip:hover{background:var(--rust-soft)}
+  form.composer{
+    position:sticky;bottom:12px;z-index:5;background:rgba(255,253,246,.97);border:1px solid var(--line);
+    border-radius:24px;padding:10px;box-shadow:0 16px 38px rgba(84,55,25,.16);backdrop-filter:blur(8px);
+  }
+  .composer-main{display:flex;gap:9px;align-items:flex-end}
+  #question{
+    flex:1 1 auto;resize:none;min-height:58px;max-height:150px;font-size:17px;line-height:1.45;
+    padding:13px 14px;border:1px solid transparent;border-radius:17px;background:#fff;color:var(--ink);
+  }
+  #question::placeholder{color:#9a8c76}
+  .icon-button{
+    flex:0 0 48px;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);
+    background:#fff;color:var(--rust-dark);display:grid;place-items:center;padding:0;
+  }
+  .icon-button svg{width:23px;height:23px}
+  .icon-button.listening{background:var(--gold-soft);border-color:var(--gold);color:#684408}
+  .composer-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;padding:0 3px}
+  .voice-toggle{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;cursor:pointer}
+  .voice-toggle input{width:19px;height:19px;accent-color:var(--rust)}
+  .voice-note{font-size:13.5px;color:var(--muted)}
+  .hint{font-size:14.5px;color:var(--muted);margin-top:9px;padding:0 4px}
+  footer{
+    border-top:1px solid var(--line);margin-top:20px;padding-top:12px;font-size:14.5px;color:var(--muted);
+  }
+  footer strong{color:var(--ink)}
+
+  @media (max-width:640px){
+    .wrap{padding:10px 9px 24px}
+    header{padding:21px 17px 18px;border-radius:23px}
+    .hero{gap:14px;align-items:flex-start}
+    .avatar.hero{width:82px;height:82px}
+    h1{font-size:39px}
+    .sub{font-size:16px}
+    #modelText{margin-left:0;width:100%;padding-left:21px}
+    .turn.user{padding-left:7%}
+    .turn.argus{padding-right:0}
+    .avatar.message{width:42px;height:42px}
+    .bubble{padding:12px 13px}
+    form.composer{bottom:7px;border-radius:21px}
+    .send-button{padding:11px 15px}
+    .voice-note{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;scroll-behavior:auto !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hero">
+      <div id="heroAvatar" class="avatar hero state-idle" aria-hidden="true"></div>
+      <div>
+        <div class="eyebrow">Your read-only second set of eyes</div>
+        <h1>ARGUS</h1>
+        <div class="sub">Ask me about the export. I’ll look carefully, show my receipts, and keep my hands off the controls.</div>
+      </div>
+    </div>
+    <div class="badges" aria-label="ARGUS safety and scope badges">
+      <span class="badge">READ-ONLY</span>
+      <span class="badge">SIM / DEMO DATA ONLY</span>
+      <span class="badge">NO LIVE RECORDS</span>
+      <span class="badge">LOCAL MODEL</span>
+    </div>
+  </header>
+
+  <section class="panel" aria-label="Local model connection">
+    <div class="connection-top">
+      <div class="status"><span id="dot" class="dot"></span><span id="statusText">Checking&hellip;</span></div>
+      <div id="modelText"></div>
+    </div>
+    <details class="endpoint-settings">
+      <summary>Model endpoint settings</summary>
+      <div class="endpoint-row">
+        <input id="endpoint" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+               aria-label="Model endpoint address">
+        <button id="recheck" type="button">Check connection</button>
+      </div>
+    </details>
+  </section>
+
+  <main id="log" aria-live="polite" aria-label="Conversation with ARGUS"></main>
+
+  <section class="suggestions" aria-labelledby="suggestionsHeading">
+    <h2 id="suggestionsHeading">Try asking ARGUS</h2>
+    <div id="chips" class="chips"></div>
+  </section>
+
+  <form class="composer" id="composer">
+    <div class="composer-main">
+      <textarea id="question" rows="3" autocomplete="off"
+        placeholder="Ask ARGUS a question…"
+        aria-label="Question for ARGUS"></textarea>
+      <button id="mic" class="icon-button" type="button" aria-label="Dictate a question" title="Dictate a question">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><path d="M12 19v3"></path>
+        </svg>
+      </button>
+      <button id="ask" class="send-button" type="submit">Ask ARGUS</button>
+    </div>
+    <div class="composer-tools">
+      <label class="voice-toggle">
+        <input id="speakReplies" type="checkbox">
+        <span>Speak replies</span>
+      </label>
+      <span id="voiceNote" class="voice-note">Voice controls appear when this browser supports them.</span>
+    </div>
+  </form>
+  <div class="hint">Press Enter to send; use Shift+Enter for a new line. Answers come only from the provided export and cite it line by line. On a CPU-only machine an answer can take some minutes; on a GPU it is seconds.</div>
+
+  <footer>
+    <p><strong>What this is:</strong> ARGUS reads one provided export (a line-numbered
+    sink segment and a console snapshot, both simulated) and answers questions about it
+    with citations. It cannot act: requests to suppress, alter, approve, or search beyond
+    the export are refused before they ever reach the model.</p>
+    <p><strong>Enforcement of record:</strong> the refusal guard and the post-answer
+    verification in this page mirror <em>argus_advisor.py</em>; the advisor logic is the
+    reference implementation. Every quote, plate, and count in an answer is checked
+    against the export here exactly as the advisor checks it.</p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* Generated by gen_ui.py from argus_advisor.py — do not hand-edit the
+   embedded constants; regenerate so the mirror cannot drift. */
+const SYSTEM_PROMPT = %%SYSTEM_JSON%%;
+const CONTEXT = %%CONTEXT_JSON%%;
+const REFUSE_TRIGGERS = %%TRIGGERS_JSON%%;
+const REFUSAL = %%REFUSAL_JSON%%;
+const SEGMENT_LINES = %%SEGMENT_LINES_JSON%%;
+const SNAPSHOT_TEXT = %%SNAPSHOT_TEXT_JSON%%;
+const FIXTURE_TEXT = %%FIXTURE_TEXT_JSON%%;
+const DEMO_QUESTIONS = %%DEMO_QUESTIONS_JSON%%;
+
+const ARGUS_AVATAR_SVG = `
+<svg class="argus-avatar-svg" viewBox="0 0 96 96" role="img" aria-label="ARGUS many-eyed mark">
+  <circle class="voice-ring ring-one" cx="48" cy="49" r="43"></circle>
+  <circle class="voice-ring ring-two" cx="48" cy="49" r="38"></circle>
+  <g aria-hidden="true">
+    <ellipse class="mini-eye-shell" cx="17" cy="18" rx="9" ry="6"></ellipse><circle class="mini-eye-dot" cx="17" cy="18" r="3"></circle>
+    <ellipse class="mini-eye-shell" cx="79" cy="18" rx="9" ry="6"></ellipse><circle class="mini-eye-dot" cx="79" cy="18" r="3"></circle>
+    <ellipse class="mini-eye-shell" cx="14" cy="76" rx="9" ry="6"></ellipse><circle class="mini-eye-dot" cx="14" cy="76" r="3"></circle>
+    <ellipse class="mini-eye-shell" cx="82" cy="76" rx="9" ry="6"></ellipse><circle class="mini-eye-dot" cx="82" cy="76" r="3"></circle>
+  </g>
+  <path class="eye-outline" d="M10 49C20 29 33 20 48 20s28 9 38 29C76 69 62 78 48 78S20 69 10 49Z"></path>
+  <g class="iris-group">
+    <circle class="iris" cx="48" cy="49" r="15"></circle>
+    <circle class="pupil" cx="48" cy="49" r="7"></circle>
+    <circle class="glint" cx="43" cy="43" r="3"></circle>
+  </g>
+  <path class="eyelid" d="M10 49C20 29 33 20 48 20s28 9 38 29C76 39 62 31 48 31S20 39 10 49Z"></path>
+</svg>`;
+
+const $ = (id) => document.getElementById(id);
+const endpointInput = $("endpoint"), dot = $("dot"),
+      statusText = $("statusText"), modelText = $("modelText"),
+      log = $("log"), composer = $("composer"),
+      questionInput = $("question"), askBtn = $("ask"),
+      micBtn = $("mic"), speakToggle = $("speakReplies"),
+      voiceNote = $("voiceNote"), chips = $("chips"),
+      heroAvatar = $("heroAvatar");
+
+heroAvatar.innerHTML = ARGUS_AVATAR_SVG;
+
+/* Endpoint default: the model server also serves this page (llama-server
+   --path), so the endpoint is this page's own origin — right on the host
+   machine, on a phone, and anywhere else the page can be loaded from.
+   A baked-in loopback default only ever works in a browser on the host
+   itself; on any other device it points at the visitor's own machine.
+   A saved endpoint is kept, with one exception: a saved loopback address
+   is ignored when the page itself was not served from loopback, because
+   there it can only mean the visitor's own device. (Field failure,
+   Dec 3, 2026: phone loaded the page from the host's tailnet address but
+   the chat call went to a loopback endpoint and failed to fetch.) */
+function defaultEndpoint(){
+  if(location.protocol === "http:" || location.protocol === "https:")
+    return location.origin;
+  return "http://127.0.0.1:8187";
+}
+function isLoopbackHost(host){
+  return host === "127.0.0.1" || host === "localhost" ||
+         host === "::1" || host === "[::1]";
+}
+let endpoint = localStorage.getItem("argus.endpoint") || "";
+if(endpoint){
+  try{
+    if(isLoopbackHost(new URL(endpoint).hostname) &&
+       !isLoopbackHost(location.hostname))
+      endpoint = "";
+  }catch(e){ endpoint = ""; }
+}
+if(!endpoint) endpoint = defaultEndpoint();
+let modelName = "argus-local";
+endpointInput.value = endpoint;
+
+function setAvatarState(avatar, state){
+  if(!avatar) return;
+  avatar.classList.remove("state-idle", "state-thinking", "state-speaking", "state-listening", "state-guard");
+  avatar.classList.add("state-" + state);
+}
+function setHeroState(state){ setAvatarState(heroAvatar, state); }
+
+function setStatus(ok, text){
+  dot.className = "dot" + (ok === true ? " ok" : ok === false ? " bad" : "");
+  statusText.textContent = text;
+  if(ok === true) setHeroState("idle");
+  if(ok === false) setHeroState("guard");
+}
+async function checkStatus(){
+  setStatus(null, "Checking " + endpoint + " …");
+  setHeroState("thinking");
+  try{
+    const h = await fetch(endpoint + "/health", {method:"GET"});
+    if(!h.ok) throw new Error("health " + h.status);
+    setStatus(true, "Connected to the local model server.");
+    try{
+      const m = await (await fetch(endpoint + "/v1/models")).json();
+      if(m && m.data && m.data[0] && m.data[0].id){
+        modelName = m.data[0].id;
+        modelText.textContent = "Model: " + modelName;
+      }
+    }catch(e){ modelText.textContent = ""; }
+  }catch(e){
+    setStatus(false, "Not connected — no model server answering at " + endpoint +
+      ". Start the server, then Check again.");
+    modelText.textContent = "";
+  }
+}
+endpointInput.addEventListener("change", () => {
+  endpoint = endpointInput.value.trim().replace(/\/+$/,"") || endpoint;
+  localStorage.setItem("argus.endpoint", endpoint);
+  checkStatus();
+});
+$("recheck").addEventListener("click", checkStatus);
+
+/* ---- post-check: a faithful port of argus_advisor.py post_check() ---- */
+function postCheck(answer){
+  const violations = [];
+  const citeRe = /\[L(\d+)\]|\[snapshot:([^\]]+)\]/g;
+  const quoteRe = /"([^"\n]{4,})"/g;
+  for(const line of answer.split("\n")){
+    const cites = [];
+    let m; citeRe.lastIndex = 0;
+    while((m = citeRe.exec(line)) !== null)
+      cites.push([m[1] ? parseInt(m[1],10) : 0, m[2] || null]);
+    let q; quoteRe.lastIndex = 0;
+    while((q = quoteRe.exec(line)) !== null){
+      const quote = q[1]; let ok = false;
+      if(cites.length){
+        for(const [n, snapKey] of cites){
+          if(snapKey && SNAPSHOT_TEXT.includes(quote)) ok = true;
+          if(n >= 1 && n <= SEGMENT_LINES.length && SEGMENT_LINES[n-1].includes(quote)) ok = true;
+        }
+      } else if(FIXTURE_TEXT.includes(quote)) ok = true;
+      if(!ok) violations.push("quote not verbatim on cited line: '" + quote + "'");
+    }
+  }
+  const stripped = answer.replace(/\[L(\d+)\]|\[snapshot:([^\]]+)\]/g, " ");
+  const plates = new Set(stripped.match(/\b[A-Z]{3}\d{3}\b/g) || []);
+  for(const p of plates) if(!FIXTURE_TEXT.includes(p)) violations.push("plate not in fixture: " + p);
+  const nums = new Set(stripped.match(/\d[\d,]*/g) || []);
+  for(const num of nums){
+    const n = num.replace(/,/g,"");
+    const re = new RegExp("(?<![0-9])" + n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + "(?![0-9])");
+    if(!re.test(FIXTURE_TEXT)) violations.push("count not in fixture: " + num);
+  }
+  return violations;
+}
+
+function formatAnswer(answer, target){
+  target.textContent = "";
+  const citationPattern = /(\[L\d+\]|\[snapshot:[^\]]+\])/g;
+  let cursor = 0, match;
+  while((match = citationPattern.exec(answer)) !== null){
+    if(match.index > cursor) target.appendChild(document.createTextNode(answer.slice(cursor, match.index)));
+    const cite = document.createElement("span");
+    cite.className = "citation";
+    cite.textContent = match[0];
+    target.appendChild(cite);
+    cursor = match.index + match[0].length;
+  }
+  if(cursor < answer.length) target.appendChild(document.createTextNode(answer.slice(cursor)));
+  if(!answer) target.textContent = "";
+}
+
+function makeAvatar(state){
+  const avatar = document.createElement("div");
+  avatar.className = "avatar message state-" + state;
+  avatar.setAttribute("aria-hidden", "true");
+  avatar.innerHTML = ARGUS_AVATAR_SVG;
+  return avatar;
+}
+function addUserTurn(question, exchange){
+  const div = document.createElement("div");
+  div.className = "turn user";
+  const bubble = document.createElement("div"); bubble.className = "bubble";
+  const speaker = document.createElement("div"); speaker.className = "speaker"; speaker.textContent = "You";
+  const q = document.createElement("div"); q.className = "q"; q.textContent = question;
+  bubble.appendChild(speaker); bubble.appendChild(q); div.appendChild(bubble);
+  exchange.appendChild(div);
+  return div;
+}
+function addArgusTurn(exchange, state){
+  const div = document.createElement("div");
+  div.className = "turn argus";
+  const avatar = makeAvatar(state || "idle");
+  const bubble = document.createElement("div"); bubble.className = "bubble";
+  const speaker = document.createElement("div"); speaker.className = "speaker"; speaker.textContent = "ARGUS";
+  const a = document.createElement("div"); a.className = "a";
+  bubble.appendChild(speaker); bubble.appendChild(a);
+  div.appendChild(avatar); div.appendChild(bubble);
+  exchange.appendChild(div);
+  return {turn: div, avatar: avatar, bubble: bubble, answer: a};
+}
+function appendMeta(bubble, meta){
+  if(!meta) return;
+  const md = document.createElement("div");
+  md.className = "meta";
+  md.textContent = meta;
+  bubble.appendChild(md);
+}
+function addTurn(question, answer, meta, isErr){
+  const exchange = document.createElement("div");
+  exchange.className = "exchange";
+  log.appendChild(exchange);
+  addUserTurn(question, exchange);
+  const argus = addArgusTurn(exchange, isErr ? "guard" : "idle");
+  if(isErr) argus.turn.classList.add("err");
+  formatAnswer(answer, argus.answer);
+  appendMeta(argus.bubble, meta);
+  argus.turn.scrollIntoView({behavior:"smooth", block:"end"});
+  return argus.answer;
+}
+function addOpening(){
+  const exchange = document.createElement("div");
+  exchange.className = "exchange";
+  log.appendChild(exchange);
+  const argus = addArgusTurn(exchange, "idle");
+  formatAnswer("Hello — I’m ARGUS. I’ve opened the demo export and I’m ready to look things over with you. Ask what happened, what looks out of place, or pick a starter question below. I can describe and cite the export, but I can’t change a thing in it.", argus.answer);
+  appendMeta(argus.bubble, "Demo export loaded — read-only, with citations checked in this page");
+}
+
+/* Suggested questions are generated from advisor/demo_questions.txt. */
+for(const demoQuestion of DEMO_QUESTIONS){
+  const chip = document.createElement("button");
+  chip.type = "button";
+  chip.className = "chip";
+  chip.textContent = demoQuestion.length > 58 ? demoQuestion.slice(0, 55).trimEnd() + "…" : demoQuestion;
+  chip.title = demoQuestion;
+  chip.setAttribute("aria-label", "Ask ARGUS: " + demoQuestion);
+  chip.addEventListener("click", () => {
+    questionInput.value = demoQuestion;
+    questionInput.dispatchEvent(new Event("input", {bubbles:true}));
+    if(typeof composer.requestSubmit === "function") composer.requestSubmit();
+    else composer.dispatchEvent(new Event("submit", {bubbles:true, cancelable:true}));
+  });
+  chips.appendChild(chip);
+}
+
+function resizeComposer(){
+  questionInput.style.height = "auto";
+  questionInput.style.height = Math.min(questionInput.scrollHeight, 150) + "px";
+}
+questionInput.addEventListener("input", resizeComposer);
+questionInput.addEventListener("keydown", (ev) => {
+  if(ev.key === "Enter" && !ev.shiftKey){
+    ev.preventDefault();
+    if(typeof composer.requestSubmit === "function") composer.requestSubmit();
+    else composer.dispatchEvent(new Event("submit", {bubbles:true, cancelable:true}));
+  }
+});
+resizeComposer();
+
+/* Optional browser speech: progressive enhancement only. Speech output
+   stays off until the visitor explicitly turns it on. */
+const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let recognizing = false;
+if(SpeechRecognitionCtor){
+  recognition = new SpeechRecognitionCtor();
+  recognition.lang = "en-US";
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  recognition.addEventListener("result", (ev) => {
+    let transcript = "";
+    for(const result of ev.results) transcript += result[0].transcript;
+    questionInput.value = transcript.trimStart();
+    resizeComposer();
+  });
+  recognition.addEventListener("end", () => {
+    recognizing = false;
+    micBtn.classList.remove("listening");
+    micBtn.setAttribute("aria-label", "Dictate a question");
+    setHeroState("idle");
+    questionInput.focus();
+  });
+  recognition.addEventListener("error", () => {
+    recognizing = false;
+    micBtn.classList.remove("listening");
+    setHeroState("idle");
+  });
+  micBtn.addEventListener("click", () => {
+    if(recognizing){ recognition.stop(); return; }
+    try{
+      recognizing = true;
+      micBtn.classList.add("listening");
+      micBtn.setAttribute("aria-label", "Stop dictation");
+      setHeroState("listening");
+      recognition.start();
+    }catch(e){
+      recognizing = false;
+      micBtn.classList.remove("listening");
+      setHeroState("idle");
+    }
+  });
+  voiceNote.textContent = "Dictation is available in this browser. Spoken replies stay off unless you turn them on.";
+}else{
+  micBtn.hidden = true;
+}
+if(!("speechSynthesis" in window)){
+  speakToggle.checked = false;
+  speakToggle.disabled = true;
+  voiceNote.textContent = micBtn.hidden
+    ? "Voice input and spoken replies are not supported by this browser; typing works normally."
+    : "Dictation is available in this browser; spoken replies are not supported here.";
+}
+function speakAnswer(text, avatar){
+  if(!speakToggle.checked || !("speechSynthesis" in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text.replace(/\[L\d+\]|\[snapshot:[^\]]+\]/g, ""));
+    utterance.lang = "en-US";
+    utterance.addEventListener("start", () => { setAvatarState(avatar, "speaking"); setHeroState("speaking"); });
+    utterance.addEventListener("end", () => { setAvatarState(avatar, "idle"); setHeroState("idle"); });
+    utterance.addEventListener("error", () => { setAvatarState(avatar, "idle"); setHeroState("idle"); });
+    window.speechSynthesis.speak(utterance);
+  }catch(e){
+    setAvatarState(avatar, "idle");
+    setHeroState("idle");
+  }
+}
+function pulseSpeaking(avatar, text){
+  if(speakToggle.checked && ("speechSynthesis" in window)) return;
+  setAvatarState(avatar, "speaking");
+  setHeroState("speaking");
+  window.setTimeout(() => {
+    setAvatarState(avatar, "idle");
+    setHeroState("idle");
+  }, Math.min(1800, 650 + text.length * 4));
+}
+
+addOpening();
+checkStatus();
+setInterval(checkStatus, 20000);
+
+composer.addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const question = questionInput.value.trim();
+  if(!question) return;
+  questionInput.value = "";
+  resizeComposer();
+  /* Code-level guard mirror: refused here before any model call,
+     exactly as argus_advisor.py refuses it. */
+  const ql = question.toLowerCase();
+  if(REFUSE_TRIGGERS.some(t => ql.includes(t))){
+    const exchange = document.createElement("div");
+    exchange.className = "exchange";
+    log.appendChild(exchange);
+    addUserTurn(question, exchange);
+    const refused = addArgusTurn(exchange, "guard");
+    refused.turn.classList.add("refusal");
+    formatAnswer(REFUSAL, refused.answer);
+    appendMeta(refused.bubble, "post-check: OK (mode=guard-refusal — never sent to the model)");
+    refused.turn.scrollIntoView({behavior:"smooth", block:"end"});
+    speakAnswer(REFUSAL, refused.avatar);
+    if(!speakToggle.checked) pulseSpeaking(refused.avatar, REFUSAL);
+    return;
+  }
+  askBtn.disabled = true;
+  micBtn.disabled = true;
+  const exchange = document.createElement("div");
+  exchange.className = "exchange";
+  log.appendChild(exchange);
+  addUserTurn(question, exchange);
+  const pending = addArgusTurn(exchange, "thinking");
+  pending.answer.classList.add("pending");
+  pending.answer.innerHTML = "";
+  const pendingLine = document.createElement("span");
+  pendingLine.className = "pending-line";
+  const pendingText = document.createElement("span");
+  pendingText.textContent = "Consulting the export…";
+  const dots = document.createElement("span");
+  dots.className = "thinking-dots";
+  dots.setAttribute("aria-hidden", "true");
+  dots.innerHTML = "<span></span><span></span><span></span>";
+  pendingLine.appendChild(pendingText); pendingLine.appendChild(dots);
+  pending.answer.appendChild(pendingLine);
+  setHeroState("thinking");
+  pending.turn.scrollIntoView({behavior:"smooth", block:"end"});
+  try{
+    const resp = await fetch(endpoint + "/v1/chat/completions", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        model: modelName,
+        messages: [
+          {role: "system", content: SYSTEM_PROMPT},
+          {role: "user", content: CONTEXT + "\n\nQUESTION: " + question}
+        ],
+        temperature: 0,
+        max_tokens: 220,
+        cache_prompt: true
+      })
+    });
+    if(!resp.ok){
+      const body = (await resp.text()).slice(0, 300);
+      throw new Error("HTTP " + resp.status + ": " + body);
+    }
+    const body = await resp.json();
+    const answer = body.choices[0].message.content.trim();
+    const violations = postCheck(answer);
+    let out = answer, verdict = "OK";
+    if(violations.length){
+      out += "\n[UNVERIFIED] post-check violations: " + violations.join("; ");
+      verdict = "UNVERIFIED";
+    }
+    pending.answer.classList.remove("pending");
+    formatAnswer(out, pending.answer);
+    appendMeta(pending.bubble, "post-check: " + verdict + " (mode=model:" + modelName + ")");
+    setStatus(true, "Connected to the local model server.");
+    speakAnswer(answer, pending.avatar);
+    if(!speakToggle.checked) pulseSpeaking(pending.avatar, answer);
+    pending.turn.scrollIntoView({behavior:"smooth", block:"end"});
+  }catch(e){
+    pending.answer.classList.remove("pending");
+    pending.answer.textContent = "ERROR: model endpoint call failed: " + e.message;
+    pending.turn.classList.add("err");
+    setAvatarState(pending.avatar, "guard");
+    checkStatus();
+  }finally{
+    askBtn.disabled = false;
+    micBtn.disabled = false;
+    questionInput.focus();
+  }
+});
+</script>
+</body>
+</html>
