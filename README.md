@@ -128,8 +128,8 @@ its output never a daemon input).
 
 The mobile app left the emulator on December 2, 2026. The instrumented
 OCR test build (v1.11-pipeline) ran a 52-second session on a Samsung
-Galaxy A16 — daylight, close range — against a voluntary two-plate demo
-hot list: the builder's own vehicles. Its frame-level log is the
+Galaxy A16 — daylight, close range — against a voluntary one-plate demo
+hot list: the builder's own car. Its frame-level log is the
 evidence for everything in the first list below. The patrol build of
 SURNIA Mobile ran the same afternoon and, by the operator's direct
 report, alerted almost immediately in both landscape and portrait; the
@@ -140,9 +140,8 @@ exported, so that part rests on the operator's report, not a log.
 
 - 85 plate reads in the session, every one of them from the on-device
   ML Kit recognizer. The alert rule (two exact reads within five
-  seconds) closed its pair 0.76 s after the first exact read of one
-  hot-list plate (22 exact reads) and 0.28 s after the first exact
-  read of the other (15 exact reads).
+  seconds) was satisfied 0.28 s after the first exact read of the
+  hot-list plate (15 exact reads).
 - Zero false exact matches in the session's 85 reads — and none across
   roughly 200 candidate frames logged on December 1–2. Look-alike
   reads (one character off, or truncated) were displayed and never
@@ -162,7 +161,7 @@ pipeline, and no dual-engine claim is made. The test build's
 session-video recorder currently produces empty files; the session's
 visual evidence is its logged reads and still frames. And the gates
 below are unchanged and unwaived: this was the builder testing his own
-vehicles, not a pilot, and nothing here is deployed.
+car, not a pilot, and nothing here is deployed.
 
 ## Build update — December 3, 2026
 
@@ -176,8 +175,9 @@ vehicles, not a pilot, and nothing here is deployed.
   raises the pulsing red 1 HIT state, and auto-opens the verification
   window (still + crop + plate + description; Confirm/Dismiss written
   to the audit chain). The tablet+scanner build is v1.4.0. The
-  two-car demo hotlist ships loaded, survives restart, and the app
-  states its loaded count at startup. The scanner's manifest carries
+  demo hotlist — the builder's own car only — ships loaded, survives
+  restart, and the app states its loaded count at startup. The
+  scanner's manifest carries
   no INTERNET permission — the link is local by design. Bench state:
   APK verification passed and the protocol test suite is green
   (74 JUnit tests, 13 of them new hit-link tests; console bench
