@@ -695,6 +695,7 @@ only those:
 | Hotlist document + phone list format (§6.3) | BUILT | An agency's existing list process can emit the phone format and sign it with the agency key |
 | Grant and bundle formats (§4) | BUILT | Issuance tooling can be replaced or audited independently of the app |
 | Acta hub module | BUILT | The reporting hub serves witness and officer forms and a case dashboard on the rete, imports signed report batches from phones (signature verified against the registry, attachments verified against their capture hashes), and exports a case bundle only for Final cases |
+| Dispatch bridge canonical event + adapter pack | BUILT — PROTOTYPE | A verified hotlist hit becomes one canonical dispatch event (`surnia-dispatch-event` v1, with a SHA-256 integrity block adapters check before forwarding), a human incident packet, and a board incident; adapters emit it as a NIEM exchange and in the four vendor CAD families' packet shapes (§7.4) |
 
 ### 7.2 The phone return path over HTTPS
 
@@ -765,7 +766,7 @@ checkpoints record entry counts.
 
 | Item | Status | Note |
 |---|---|---|
-| Bundled connectors to vendor CAD, RMS, or evidence systems | NOT BUILT — by design | §7's bridges are things others build against the public spec during transition, not vendor integrations SURNIA ships or maintains |
+| Vendor CAD adapter pack (dispatch bridge) | BUILT — PROTOTYPE | Adapters exist for the NIEM exchange standard (complete, on the public standard) and — in partial or labeled-skeleton form — for the Motorola Spillman Flex, Tyler New World, CentralSquare Pro Suite, and Hexagon OnCall families, each built as far as public standards and publicly documented interchange patterns allow, with the last hop marked where the agency's own interface documentation takes over. No live integration with any vendor system exists or is claimed; final wiring requires the agency's licensed interface specs. RMS and evidence-system connectors remain NOT BUILT |
 | A public developer API beyond the protocols in this document | NOT BUILT | The protocols above are the public surface |
 | Two-factor authentication for console users | DESIGNED — NOT BUILT | Scoped in full: TOTP (RFC 6238) from the standard library, enrollment at provisioning, ten hashed one-time recovery codes, ±1 step drift, no SMS or email codes, machine identities stay key-only. If an agency's data path puts the system under CJIS advanced-authentication requirements, this stops being hardening and becomes a compliance line item; the scope says so |
 | Phone-to-phone gossip relay | DESIGNED — NOT BUILT | Scanners relaying sealed batches phone-to-phone until one reaches a hub, and the hotlist flowing back down the same chain, is the recorded design. The built sync paths are §5 and the folder path |
